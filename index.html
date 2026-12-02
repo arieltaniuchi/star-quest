@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffb3d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="星星闖關">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>星星闖關樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff7eb9; --pink2:#ffb3d6; --pink3:#ffe3f0;
+  --blue:#6bb8ff; --blue2:#a9d6ff; --blue3:#e3f2ff;
+  --lav:#b9a2ff; --ink:#5a4a78; --ink2:#8e7fa8; --gold:#ffc94d;
+  --card:#ffffffd9;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,.q,.pick,.item,.act{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
+input{-webkit-user-select:text;user-select:text}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,#ffd6ea 0%,#f3e1ff 45%,#cfe7ff 100%) fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(90px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  overflow-x:hidden;
+}
+.bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-deco span{position:absolute;opacity:.35;animation:floaty 9s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(12deg)}}
+.wrap{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:14px 14px 0}
+
+/* header */
+.hero{
+  background:linear-gradient(135deg,#ff9ccc,#c7a6ff 55%,#7cc3ff);
+  border-radius:28px;padding:16px 16px 14px;color:#fff;
+  box-shadow:0 10px 30px #c48ad655;position:relative;overflow:hidden
+}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:#ffffff22}
+.hero-top{display:flex;align-items:center;gap:12px}
+.mascot{width:74px;height:74px;flex:none;animation:bob 2.6s ease-in-out infinite;cursor:pointer}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hello{font-size:14px;opacity:.95}
+.who{font-size:22px;font-weight:900;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.who button{border:0;background:#ffffff33;color:#fff;border-radius:12px;font-size:12px;padding:3px 8px;cursor:pointer;font-family:inherit}
+.title-badge{display:inline-block;margin-top:4px;background:#ffffff33;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:#ffffff2e;border-radius:16px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+.stat small{font-size:12px;opacity:.95}
+.xp{margin-top:10px}
+.xp-row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px}
+.xp-bar{height:14px;background:#ffffff40;border-radius:999px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,#fff6a8,#ffd1ec);border-radius:999px;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.sync{position:absolute;right:14px;top:12px;font-size:11px;background:#ffffff33;border-radius:999px;padding:2px 8px;z-index:2}
+
+/* section head */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 10px}
+.sec-head h2{margin:0;font-size:20px;font-weight:900}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--pink);font-size:18px;font-weight:900;box-shadow:0 3px 8px #d39cc444;cursor:pointer}
+.nav button:disabled{opacity:.35}
+.nav .lbl{font-size:13px;font-weight:700;color:var(--ink2);min-width:96px;text-align:center}
+.today-pill{border:0;background:var(--blue3);color:#3a86d6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* progress path */
+.path{background:var(--card);border-radius:22px;padding:12px 12px 10px;box-shadow:0 6px 18px #b98fd333;backdrop-filter:blur(6px)}
+.path-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:8px}
+.dots{display:flex;align-items:center;gap:0}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;background:#efe6fb;display:grid;place-items:center;font-size:15px;border:3px solid #fff;box-shadow:0 2px 6px #b98fd333;transition:.3s}
+.dot.on{background:linear-gradient(135deg,var(--pink),var(--blue));transform:scale(1.08)}
+.line{flex:1;height:5px;background:#efe6fb;border-radius:5px;margin:0 -2px}
+.line.on{background:linear-gradient(90deg,var(--pink2),var(--blue2))}
+.goal{flex:none;font-size:26px;margin-left:4px;filter:grayscale(1) opacity(.5);transition:.4s}
+.goal.on{filter:none;animation:pop .6s}
+
+/* quest cards */
+.quests{display:grid;gap:12px;margin-top:12px}
+.q{
+  position:relative;display:flex;align-items:center;gap:12px;
+  background:var(--card);border-radius:22px;padding:14px;
+  box-shadow:0 6px 18px #b98fd333;border:3px solid transparent;transition:.25s;
+  animation:slideIn .45s both
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.q .ico{width:56px;height:56px;flex:none;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--pink3),var(--blue3))}
+.q .body{flex:1;min-width:0}
+.q .nm{font-size:18px;font-weight:900}
+.q .dt{font-size:13px;color:var(--ink2);margin-top:2px}
+.q .rw{font-size:12px;color:#e0a100;font-weight:700;margin-top:3px}
+.q .go{
+  flex:none;border:0;border-radius:18px;padding:12px 14px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,var(--pink),#ff9fcf);box-shadow:0 5px 0 #e35d9f;transition:transform .1s
+}
+.q .go:active{transform:translateY(4px);box-shadow:0 1px 0 #e35d9f}
+.q.blue .go{background:linear-gradient(135deg,#5aaeff,#8fcaff);box-shadow:0 5px 0 #3a8ae0}
+.q.done{border-color:#ffd36b;background:linear-gradient(135deg,#fffdf2,#fff3fa)}
+.q.done .ico{background:linear-gradient(135deg,#ffe58f,#ffc2e1)}
+.q.done .nm{color:#c98a00}
+.stamp{
+  flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  border:3px dashed var(--pink);color:var(--pink);font-weight:900;font-size:14px;transform:rotate(-14deg);
+  background:#fff;animation:stamp .45s cubic-bezier(.3,1.8,.5,1);cursor:pointer;line-height:1.1;text-align:center
+}
+@keyframes stamp{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-14deg);opacity:1}}
+.steps{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.step{border:2px solid var(--blue2);background:#fff;color:#3a86d6;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.step.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.rest{text-align:center;padding:26px 10px;background:var(--card);border-radius:22px;font-weight:700;color:var(--ink2)}
+
+/* free-input quests */
+.q.free{flex-wrap:wrap}
+.q.free .inp{flex-basis:100%;display:flex;gap:8px;margin-top:4px}
+.q.free input{
+  flex:1;min-width:0;border:2px solid #eadcff;border-radius:14px;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--ink);background:#fff;outline:none
+}
+.q.free input:focus{border-color:var(--pink2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;margin-top:6px}
+.chip{border:2px solid var(--pink2);background:#fff;color:#d6509a;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.ok{background:var(--pink);border-color:var(--pink);color:#fff}
+.boxes{display:flex;gap:6px;margin-top:6px}
+.box{width:30px;height:30px;border-radius:10px;background:#f1e9fb;display:grid;place-items:center;font-size:17px;border:2px solid #fff;box-shadow:0 2px 5px #b98fd333}
+.box.on{background:linear-gradient(135deg,#ffe48a,#ffb7dc);animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.note{font-size:12px;color:var(--ink2);margin:8px 6px 0;line-height:1.6}
+
+/* chest */
+.chest{margin-top:14px;text-align:center;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 6px 18px #b98fd333}
+.chest .big{font-size:58px;display:inline-block;transition:.3s}
+.chest.locked .big{filter:grayscale(.9) opacity(.55)}
+.chest.open .big{animation:wiggle 1.4s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.06)}75%{transform:rotate(8deg) scale(1.06)}}
+.chest p{margin:6px 0 0;font-weight:700}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{background:var(--card);border-radius:20px;padding:12px 6px;text-align:center;box-shadow:0 6px 18px #b98fd333}
+.badge .e{font-size:38px;display:block}
+.badge b{display:block;font-size:13px;margin-top:4px}
+.badge small{display:block;font-size:11px;color:var(--ink2);margin-top:2px;line-height:1.35}
+.badge.lock .e{filter:grayscale(1) opacity(.35)}
+.badge.lock b{color:#b8acc9}
+.levels{background:var(--card);border-radius:22px;padding:14px;margin-top:12px;box-shadow:0 6px 18px #b98fd333}
+.lv{display:flex;align-items:center;gap:10px;padding:7px 4px;font-weight:700;font-size:14px}
+.lv .n{width:46px;flex:none;text-align:center;border-radius:12px;background:#f1e9fb;padding:3px 0;font-size:12px}
+.lv.cur .n{background:linear-gradient(135deg,var(--pink),var(--blue));color:#fff}
+.lv.past{color:#c98a00}
+.lv.fut{color:#b8acc9}
+
+/* tabbar */
+.tabbar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;
+  width:min(520px,calc(100% - 20px));display:flex;gap:4px;padding:6px;border-radius:26px;background:#ffffffee;box-shadow:0 8px 26px #9b7cc455
+}
+.tab{flex:1;border:0;background:none;border-radius:20px;padding:7px 1px;font-family:inherit;font-weight:900;font-size:12px;color:var(--ink2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tab .ti{font-size:22px;line-height:1.1}
+.tab.on{background:linear-gradient(135deg,var(--pink3),var(--blue3));color:#d6509a}
+
+/* modal */
+.mask{position:fixed;inset:0;background:#5a3f7a66;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:30px;padding:24px 20px 20px;max-width:360px;width:100%;text-align:center;animation:popIn .45s cubic-bezier(.3,1.6,.5,1);box-shadow:0 20px 50px #6a3f9a55}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.modal .e{font-size:72px;display:block;animation:wiggle 1.6s infinite}
+.modal h3{margin:8px 0 4px;font-size:24px;font-weight:900;background:linear-gradient(90deg,var(--pink),var(--lav),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.modal p{margin:6px 0 16px;color:var(--ink2);font-weight:700;line-height:1.6}
+.modal input{width:100%;border:2px solid #eadcff;border-radius:14px;padding:12px;font-size:17px;font-family:inherit;text-align:center;margin-bottom:14px;outline:none;color:var(--ink)}
+.btns{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:18px;padding:13px;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pink),#ff9fcf);box-shadow:0 5px 0 #e35d9f}
+.btn.gray{background:#f1e9fb;color:var(--ink2);box-shadow:0 5px 0 #ddd0ee}
+.btn:active{transform:translateY(4px);box-shadow:none}
+
+/* fx */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.conf{position:absolute;top:-40px;font-size:24px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.plus{position:fixed;z-index:61;pointer-events:none;font-weight:900;font-size:22px;color:#ffb300;text-shadow:0 2px 0 #fff,0 0 8px #fff;animation:rise 1.1s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translate(-50%,0) scale(.8)}to{opacity:0;transform:translate(-50%,-70px) scale(1.3)}}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:70;background:#fff;border-radius:999px;padding:10px 18px;font-weight:900;box-shadow:0 8px 24px #9b7cc455;animation:popIn .4s;white-space:nowrap}
+.hidden{display:none!important}
+/* pets */
+.pet-teaser{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:10px 12px;margin-top:12px;box-shadow:0 6px 18px #b98fd333;cursor:pointer}
+.pet-teaser .pe{font-size:38px;animation:petbob 1.8s ease-in-out infinite}
+.pet-teaser .pt{flex:1;font-weight:700;font-size:14px;line-height:1.4}
+.pet-teaser .pt small{display:block;color:var(--ink2);font-weight:700;font-size:12px}
+.pet-teaser .go2{border:0;border-radius:14px;padding:8px 10px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--blue),#8fcaff);box-shadow:0 4px 0 #3a8ae0;cursor:pointer}
+.coins{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:900;color:#d98a00;box-shadow:0 3px 8px #d39cc444}
+.pet-room{position:relative;border-radius:26px;padding:14px 14px 18px;text-align:center;overflow:hidden;box-shadow:0 6px 18px #b98fd333;
+  background:linear-gradient(180deg,#fff3fa 0%,#f1e8ff 62%,#dcecff 62%,#cfe5ff 100%)}
+.pet-room .win{position:absolute;left:16px;top:16px;font-size:26px;opacity:.8}
+.pet-room .rug{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:180px;height:30px;border-radius:50%;background:#ffd1e6aa}
+.pet-name{font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px}
+.pet-name button{border:0;background:#ffffffaa;border-radius:10px;font-size:12px;padding:2px 8px;cursor:pointer;font-family:inherit;color:var(--ink2)}
+.pet-stage{display:inline-block;margin-top:4px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--lav));border-radius:999px;padding:2px 10px}
+.bubble{display:inline-block;margin-top:10px;background:#fff;border-radius:16px;padding:6px 12px;font-weight:700;font-size:14px;box-shadow:0 3px 10px #b98fd333;position:relative}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.pet-wrap{position:relative;display:inline-block;margin:14px auto 6px;cursor:pointer;line-height:1;z-index:1}
+.pet-e{display:block;animation:petbob 1.8s ease-in-out infinite;filter:drop-shadow(0 8px 6px #9b7cc455)}
+.pet-wrap.sad .pet-e{animation-duration:3.6s;filter:drop-shadow(0 8px 6px #9b7cc455) saturate(.7)}
+.pet-wrap.jump .pet-e{animation:petjump .6s ease-out}
+@keyframes petbob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-8px) scale(1.03,.97)}}
+@keyframes petjump{0%{transform:translateY(0)}40%{transform:translateY(-30px) rotate(-8deg)}70%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
+.acc{position:absolute;pointer-events:none}
+.acc.bow{font-size:.36em;top:-.02em;right:.02em}
+.acc.flower{font-size:.34em;top:0;left:.02em}
+.acc.crown{font-size:.42em;top:-.36em;left:50%;transform:translateX(-50%)}
+.acc.glasses{font-size:.4em;top:.3em;left:50%;transform:translateX(-50%)}
+.acc.scarf{font-size:.38em;bottom:-.04em;left:50%;transform:translateX(-50%)}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.bar-row .bl{width:68px;flex:none;text-align:left}
+.bar-row .bt{flex:1;height:12px;background:#f1e9fb;border-radius:999px;overflow:hidden}
+.bar-row .bf{height:100%;border-radius:999px;transition:width .6s}
+.bar-row .bn{width:34px;text-align:right;color:var(--ink2)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.act{border:0;border-radius:18px;padding:12px 8px;background:var(--card);box-shadow:0 5px 0 #e2d4f3,0 6px 16px #b98fd333;font-family:inherit;cursor:pointer;color:var(--ink)}
+.act .ae{font-size:30px;display:block}
+.act b{display:block;font-size:15px;margin-top:2px}
+.act small{display:block;font-size:12px;color:var(--ink2);font-weight:700;margin-top:2px}
+.act:active{transform:translateY(4px);box-shadow:0 1px 0 #e2d4f3}
+.act:disabled{opacity:.45}
+.pet-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick{border:3px solid transparent;border-radius:22px;padding:14px 6px;background:var(--card);box-shadow:0 6px 18px #b98fd333;font-family:inherit;cursor:pointer;color:var(--ink)}
+.pick .ae{font-size:52px;display:block;animation:petbob 2s ease-in-out infinite}
+.pick b{display:block;margin-top:6px;font-size:15px}
+.pick small{display:block;font-size:11px;color:var(--ink2);font-weight:700;margin-top:2px}
+.pick.on{border-color:var(--pink)}
+.pick.lock{opacity:.55}
+.pick.lock .ae{filter:grayscale(1);animation:none}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{border:3px solid transparent;border-radius:18px;padding:10px 4px;background:var(--card);box-shadow:0 6px 18px #b98fd333;font-family:inherit;cursor:pointer;color:var(--ink);text-align:center}
+.item .ae{font-size:32px;display:block}
+.item b{display:block;font-size:13px;margin-top:2px}
+.item small{display:block;font-size:11px;font-weight:700;color:#d98a00;margin-top:2px}
+.item.wear{border-color:var(--blue)}
+.item.wear small{color:#3a86d6}
+.heart{position:fixed;z-index:61;pointer-events:none;font-size:26px;animation:rise 1s ease-out forwards}
+
+</style>
+</head>
+<body>
+<div class="bg-deco" id="bgDeco"></div>
+<div class="wrap">
+  <div class="hero">
+    <div class="sync" id="sync">⏳ 讀取中…</div>
+    <div class="hero-top">
+      <svg class="mascot" id="mascot" viewBox="0 0 100 100" aria-label="星星兔">
+        <defs>
+          <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe6f3"/></linearGradient>
+        </defs>
+        <ellipse cx="34" cy="22" rx="9" ry="20" fill="url(#mg)" transform="rotate(-12 34 22)"/>
+        <ellipse cx="66" cy="22" rx="9" ry="20" fill="url(#mg)" transform="rotate(12 66 22)"/>
+        <ellipse cx="34" cy="24" rx="4" ry="12" fill="#ffb3d6" transform="rotate(-12 34 24)"/>
+        <ellipse cx="66" cy="24" rx="4" ry="12" fill="#a9d6ff" transform="rotate(12 66 24)"/>
+        <circle cx="50" cy="60" r="32" fill="url(#mg)"/>
+        <circle cx="38" cy="58" r="4.5" fill="#5a4a78"/><circle cx="62" cy="58" r="4.5" fill="#5a4a78"/>
+        <circle cx="39.5" cy="56.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="56.5" r="1.5" fill="#fff"/>
+        <circle cx="30" cy="68" r="5" fill="#ffb3d6" opacity=".8"/><circle cx="70" cy="68" r="5" fill="#a9d6ff" opacity=".8"/>
+        <path d="M45 67 Q50 72 55 67" stroke="#5a4a78" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M78 30 l3 7 7 1 -5 5 1.5 7 -6.5-3.5 -6.5 3.5 1.5-7 -5-5 7-1z" fill="#ffd84d" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div class="hello" id="hello">歡迎回來！</div>
+        <div class="who"><span id="kidName">小勇者</span><button id="editName">✏️ 改名字</button><button id="adminBtn">🔑 家長</button></div>
+        <span class="title-badge" id="titleBadge">Lv.1 見習小精靈</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sStars">0</b><small>⭐ 星星</small></div>
+      <div class="stat"><b id="sStreak">0</b><small>🔥 連續全破</small></div>
+      <div class="stat"><b id="sBadges">0</b><small>🏅 徽章</small></div>
+    </div>
+    <div class="xp">
+      <div class="xp-row"><span id="xpL">Lv.1</span><span id="xpR">0 / 30 ⭐ 升級</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0"></div></div>
+    </div>
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<nav class="tabbar">
+  <button class="tab on" data-tab="day"><span class="ti">🌸</span>每日關卡</button>
+  <button class="tab" data-tab="week"><span class="ti">💎</span>每週任務</button>
+  <button class="tab" data-tab="month"><span class="ti">👑</span>每月挑戰</button>
+  <button class="tab" data-tab="pet"><span class="ti">🐾</span>我的寵物</button>
+  <button class="tab" data-tab="badge"><span class="ti">🏅</span>我的徽章</button>
+</nav>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="fx" id="fx"></div>
+
+<script>
+/* ========== 任務設定 ========== */
+const WD = ['日','一','二','三','四','五','六'];
+const DAILY = [
+  {id:'probiotic', icon:'🥛', name:'吃益生菌', days:[0,1,2,3,4,5,6], star:1},
+  {id:'homework',  icon:'✏️', name:'複習作業', dt:'至少 30 分鐘', days:[1,2,3,4,5], star:1},
+  {id:'study',     icon:'📖', name:'看書（學科上）', days:[1,2,3,4,5], star:1},
+  {id:'pushup',    icon:'💪', name:'伏地挺身', dt:'5 下', days:[0,1,2,3,4,5,6], star:1},
+  {id:'piano',     icon:'🎹', name:'練鋼琴', dt:'36 分鐘', days:[1,2,3,5,6], star:1, blue:true},
+  {id:'pianoClass',icon:'🎼', name:'上鋼琴課', dt:'今天是鋼琴課日', days:[4], star:1, blue:true},
+  {id:'english',   icon:'🔤', name:'英文', dt:'1 小時（兩個小關卡都完成）', days:[1,3,5], star:2, blue:true,
+     steps:[{id:'eng_ipad',label:'📱 iPad 30～36 分鐘'},{id:'eng_write',label:'✍️ 寫 24～30 分鐘'}]},
+  {id:'room',      icon:'🧸', name:'房間整理', dt:'週日任務', days:[0], star:2},
+];
+const DAY_BONUS = 3;
+const WEEK_FREE = [
+  {id:'read',  icon:'📚', name:'看書', ph:'寫下書名…'},
+  {id:'song',  icon:'🎵', name:'創作歌', ph:'寫下歌名…'},
+  {id:'cook',  icon:'🍳', name:'料理', ph:'寫下做了什麼…'},
+  {id:'craft', icon:'✂️', name:'手作', ph:'寫下作品名稱…'},
+];
+const WEEK_STAR = 3, WEEK_BONUS = 5;
+const DISHES = ['🍚 煮飯','🍜 煮麵','🥟 煮水餃','🍲 泡麵','☕ 咖啡'];
+const MONTH = [
+  {id:'book',  icon:'📕', name:'看完一本書', dt:'小說（漫畫不算），要半本大本的份量', ph:'寫下書名…'},
+  {id:'song',  icon:'🎤', name:'創作一首歌', dt:'自己寫一首歌', ph:'寫下歌名…'},
+  {id:'dish',  icon:'👩‍🍳', name:'做一道菜', dt:'選一樣做做看', chips:DISHES},
+  {id:'craft', icon:'🎀', name:'手作作品有進度', dt:'讓作品往前一步', ph:'寫下作品名稱…'},
+];
+const MONTH_STAR = 5, MONTH_BONUS = 10;
+const LEVELS = ['見習小精靈','星光小學徒','粉紅探險家','藍天小魔法師','彩虹冒險王','閃耀小公主','月亮守護者','銀河星星王','傳說中的勇者'];
+const PER_LV = 30;
+
+/* ========== 日期工具 ========== */
+const pad = n => String(n).padStart(2,'0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const monday = d => { const x = new Date(d.getFullYear(),d.getMonth(),d.getDate()); const w = (x.getDay()+6)%7; return addDays(x,-w); };
+const mkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const today = () => { const n = new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); };
+
+/* ========== 狀態 ========== */
+const LS = 'starQuest.v1';
+let state = blank();
+function blank(){ return {v:1, name:'', days:{}, weeks:{}, months:{}, pets:null, updated:0}; }
+function loadLocal(){ try{ const s = JSON.parse(localStorage.getItem(LS)); if(s && s.v) state = Object.assign(blank(), s); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+
+let cur = { tab:'day', day:today(), week:monday(today()), month:new Date(today().getFullYear(),today().getMonth(),1) };
+
+/* ========== 計算 ========== */
+const questsFor = d => DAILY.filter(q => q.days.includes(d.getDay()));
+const isQDone = (rec,q) => q.steps ? q.steps.every(s => rec[s.id]) : !!rec[q.id];
+function dayAllDone(k){ const rec = state.days[k]; if(!rec) return false; return questsFor(parse(k)).every(q => isQDone(rec,q)); }
+function weekInfo(mon){
+  let piano=0, eng=0, room=false;
+  for(let i=0;i<7;i++){ const r = state.days[key(addDays(mon,i))]; if(!r) continue;
+    if(r.piano) piano++; if(r.eng_ipad && r.eng_write) eng++; if(r.room) room=true; }
+  const w = state.weeks[key(mon)] || {};
+  const free = WEEK_FREE.filter(f => w[f.id] && w[f.id].done).length;
+  const all = piano>=5 && eng>=3 && room && free===WEEK_FREE.length;
+  return {piano, eng, room, free, all, w};
+}
+function monthInfo(mk){ const m = state.months[mk] || {}; const n = MONTH.filter(x => m[x.id] && m[x.id].done).length; return {m, n, all:n===MONTH.length}; }
+
+function totals(){
+  let stars=0, perfectDays=0, questDone=0;
+  for(const k in state.days){
+    const rec = state.days[k]; const qs = questsFor(parse(k));
+    qs.forEach(q => { if(isQDone(rec,q)){ stars += q.star; questDone++; } });
+    if(qs.length && qs.every(q => isQDone(rec,q))){ stars += DAY_BONUS; perfectDays++; }
+  }
+  let chests=0, freeDone=0;
+  for(const k in state.weeks){
+    const w = state.weeks[k]; WEEK_FREE.forEach(f => { if(w[f.id] && w[f.id].done){ stars += WEEK_STAR; freeDone++; } });
+  }
+  const wkeys = new Set(Object.keys(state.weeks));
+  Object.keys(state.days).forEach(k => wkeys.add(key(monday(parse(k)))));
+  wkeys.forEach(k => { if(weekInfo(parse(k)).all){ stars += WEEK_BONUS; chests++; } });
+  let crowns=0, monthDone=0;
+  for(const k in state.months){
+    const mi = monthInfo(k); stars += mi.n*MONTH_STAR; monthDone += mi.n; if(mi.all){ stars += MONTH_BONUS; crowns++; }
+  }
+  // streak
+  let streak=0, d=today();
+  if(!dayAllDone(key(d))) d = addDays(d,-1);
+  while(dayAllDone(key(d))){ streak++; d = addDays(d,-1); }
+  let best=0, run=0;
+  Object.keys(state.days).sort().forEach((k,i,arr) => {
+    if(!dayAllDone(k)){ run=0; return; }
+    const prev = arr[i-1]; run = (prev && dayAllDone(prev) && key(addDays(parse(k),-1))===prev) ? run+1 : 1; best = Math.max(best,run);
+  });
+  let pianoDays=0, engDays=0;
+  for(const k in state.days){ const r=state.days[k]; if(r.piano) pianoDays++; if(r.eng_ipad&&r.eng_write) engDays++; }
+  return {stars, perfectDays, questDone, chests, freeDone, crowns, monthDone, streak, best:Math.max(best,streak), pianoDays, engDays};
+}
+const BADGES = [
+  {e:'🌟', n:'第一顆星星', d:'完成第一個關卡', ok:t=>t.questDone>=1},
+  {e:'🌸', n:'今日全破', d:'一天的關卡全部完成', ok:t=>t.perfectDays>=1},
+  {e:'🔥', n:'三天連勝', d:'連續 3 天全破', ok:t=>t.best>=3},
+  {e:'🌈', n:'一週不間斷', d:'連續 7 天全破', ok:t=>t.best>=7},
+  {e:'🎹', n:'鋼琴小達人', d:'練琴 20 次', ok:t=>t.pianoDays>=20},
+  {e:'🔤', n:'英文小博士', d:'完成英文 12 次', ok:t=>t.engDays>=12},
+  {e:'💎', n:'寶箱獵人', d:'打開第一個週寶箱', ok:t=>t.chests>=1},
+  {e:'🎨', n:'創作小能手', d:'完成 10 個每週作品', ok:t=>t.freeDone>=10},
+  {e:'👑', n:'月之皇冠', d:'完成一整個月的挑戰', ok:t=>t.crowns>=1},
+  {e:'⭐', n:'百星收藏家', d:'累積 100 顆星星', ok:t=>t.stars>=100},
+  {e:'🦄', n:'三百星傳說', d:'累積 300 顆星星', ok:t=>t.stars>=300},
+  {e:'🏰', n:'三十天勇者', d:'累積 30 天全破', ok:t=>t.perfectDays>=30},
+];
+const lvOf = s => Math.floor(s/PER_LV)+1;
+const lvName = l => LEVELS[Math.min(l-1, LEVELS.length-1)];
+
+/* ========== 畫面 ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastT = null;
+
+function renderHeader(){
+  const t = totals(); const lv = lvOf(t.stars); const into = t.stars % PER_LV;
+  $('#kidName').textContent = state.name || '小勇者';
+  const h = new Date().getHours();
+  $('#hello').textContent = h<11 ? '早安！今天也一起闖關吧 ☀️' : h<18 ? '午安！繼續加油喔 🌷' : '晚安！睡前再過幾關 🌙';
+  $('#titleBadge').textContent = `Lv.${lv} ${lvName(lv)}`;
+  $('#sStars').textContent = t.stars; $('#sStreak').textContent = t.streak;
+  $('#sBadges').textContent = BADGES.filter(b => b.ok(t)).length;
+  $('#xpL').textContent = `Lv.${lv} → Lv.${lv+1}`;
+  $('#xpR').textContent = `${into} / ${PER_LV} ⭐`;
+  $('#xpFill').style.width = (into/PER_LV*100)+'%';
+  return t;
+}
+
+function render(){
+  const t = renderHeader();
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab===cur.tab));
+  const v = $('#view');
+  if(cur.tab==='day') v.innerHTML = viewDay();
+  if(cur.tab==='week') v.innerHTML = viewWeek();
+  if(cur.tab==='month') v.innerHTML = viewMonth();
+  if(cur.tab==='badge') v.innerHTML = viewBadges(t);
+  if(cur.tab==='pet') v.innerHTML = viewPet(t);
+  // 檢查升級 / 新徽章
+  if(lastT){
+    const newBadges = BADGES.filter(b => b.ok(t) && !b.ok(lastT));
+    if(lvOf(t.stars) > lvOf(lastT.stars)) celebrate('🎉', `升級到 Lv.${lvOf(t.stars)}！`, `你現在是「${lvName(lvOf(t.stars))}」了！`);
+    else if(newBadges.length) celebrate(newBadges[0].e, `得到新徽章！`, `「${newBadges[0].n}」— ${newBadges[0].d}`);
+  }
+  lastT = t;
+}
+
+function pathBar(done,total,goal){
+  let h = '<div class="dots">';
+  for(let i=0;i<total;i++){
+    if(i>0) h += `<div class="line ${i<done?'on':''}"></div>`;
+    h += `<div class="dot ${i<done?'on':''}">${i<done?'⭐':''}</div>`;
+  }
+  return h + `<div class="line ${done>=total?'on':''}"></div><div class="goal ${done>=total?'on':''}">${goal}</div></div>`;
+}
+
+function viewDay(){
+  const d = cur.day, k = key(d), isToday = k===key(today()), future = d>today() || (!isToday && !isAdmin);
+  const rec = state.days[k] || {};
+  const qs = questsFor(d); const done = qs.filter(q => isQDone(rec,q)).length;
+  const label = `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`;
+  let h = `<div class="sec-head"><h2>🌸 ${isToday?'今日關卡':'每日關卡'}</h2>
+    <div class="nav"><button data-act="dPrev">‹</button><span class="lbl">${label}</span><button data-act="dNext" ${isToday?'disabled':''}>›</button></div></div>`;
+  if(!isToday) h += `<div style="text-align:right;margin:-4px 4px 8px"><button class="today-pill" data-act="dToday">回到今天</button></div>`;
+  h += petTeaser();
+  h += `<div class="path"><div class="path-top"><span>闖關進度 ${done} / ${qs.length}</span><span>${done===qs.length?'🎉 全破！':'加油！'}</span></div>${pathBar(done,qs.length,'🏆')}</div>`;
+  h += '<div class="quests">';
+  qs.forEach((q,i) => {
+    const ok = isQDone(rec,q);
+    h += `<div class="q ${q.blue?'blue':''} ${ok?'done':''}" style="animation-delay:${i*60}ms">
+      <div class="ico">${q.icon}</div>
+      <div class="body"><div class="nm">${q.name}</div>${q.dt?`<div class="dt">${q.dt}</div>`:''}
+        <div class="rw">完成 +${q.star} ⭐</div>
+        ${q.steps?`<div class="steps">${q.steps.map(s=>`<button class="step ${rec[s.id]?'ok':''}" data-act="step" data-id="${s.id}" ${future?'disabled':''}>${rec[s.id]?'✅ ':''}${s.label}</button>`).join('')}</div>`:''}
+      </div>
+      ${ok ? `<div class="stamp" data-act="undoDay" data-id="${q.id}">過關<br>✨</div>`
+           : q.steps ? '' : `<button class="go" data-act="doDay" data-id="${q.id}" ${future?'disabled':''}>完成！</button>`}
+    </div>`;
+  });
+  h += '</div>';
+  if(!isToday && !isAdmin) h += `<p class="note">🔒 過去的日子要請家長幫忙補打卡喔！</p>`;
+  h += `<p class="note">💡 每個關卡完成按「完成！」就會蓋章；一天全部過關再送 ${DAY_BONUS} 顆星。按錯了可以請家長點印章取消。</p>`;
+  return h;
+}
+
+function viewWeek(){
+  const mon = cur.week, sun = addDays(mon,6), wk = key(mon);
+  const isThis = wk===key(monday(today()));
+  const wi = weekInfo(mon);
+  const lbl = `${mon.getMonth()+1}/${mon.getDate()} ～ ${sun.getMonth()+1}/${sun.getDate()}`;
+  const boxes = (n,t,e) => `<div class="boxes">${Array.from({length:t},(_,i)=>`<div class="box ${i<n?'on':''}">${i<n?e:''}</div>`).join('')}</div>`;
+  let h = `<div class="sec-head"><h2>💎 每週任務</h2>
+    <div class="nav"><button data-act="wPrev">‹</button><span class="lbl">${lbl}</span><button data-act="wNext" ${isThis?'disabled':''}>›</button></div></div>`;
+  h += `<div class="quests">
+    <div class="q blue ${wi.piano>=5?'done':''}"><div class="ico">🎹</div><div class="body"><div class="nm">鋼琴 3 小時</div>
+      <div class="dt">每次 36 分鐘：週一、二、三、五、六練琴，週四上鋼琴課</div>${boxes(wi.piano,5,'🎹')}</div></div>
+    <div class="q blue ${wi.eng>=3?'done':''}"><div class="ico">🔤</div><div class="body"><div class="nm">英文 3 小時</div>
+      <div class="dt">每次 1 小時：週一、三、五（iPad 30～36 分鐘＋寫 24～30 分鐘）</div>${boxes(wi.eng,3,'🔤')}</div></div>
+    <div class="q ${wi.room?'done':''}"><div class="ico">🧸</div><div class="body"><div class="nm">房間整理</div>
+      <div class="dt">週日</div>${boxes(wi.room?1:0,1,'✨')}</div></div>
+  </div>
+  <p class="note">🎹🔤🧸 這三項會從「每日關卡」自動集點。</p>
+  <div class="sec-head" style="margin-top:10px"><h2 style="font-size:17px">🎨 本週作品（自己填寫）</h2></div><div class="quests">`;
+  WEEK_FREE.forEach(f => {
+    const it = wi.w[f.id] || {};
+    h += freeCard(f, it, 'week', `+${WEEK_STAR} ⭐`);
+  });
+  h += `</div><div class="chest ${wi.all?'open':'locked'}"><span class="big">${wi.all?'💎':'🎁'}</span>
+    <p>${wi.all?`週寶箱打開了！+${WEEK_BONUS} ⭐`:'本週所有任務都完成，就能打開寶箱！'}</p></div>`;
+  return h;
+}
+
+function freeCard(f, it, scope, rw){
+  const ok = !!it.done;
+  const lk = scope==='week' ? (key(cur.week)!==key(monday(today())) && !isAdmin) : (mkey(cur.month)!==mkey(today()) && !isAdmin);
+  const dis = lk ? 'disabled' : '';
+  if(f.chips){
+    const picks = it.picks || [];
+    return `<div class="q free ${ok?'done':''}"><div class="ico">${f.icon}</div><div class="body"><div class="nm">${f.name}</div>
+      ${f.dt?`<div class="dt">${f.dt}</div>`:''}<div class="rw">完成 ${rw}</div></div>
+      ${ok?`<div class="stamp" data-act="undoFree" data-scope="${scope}" data-id="${f.id}">過關<br>✨</div>`:''}
+      <div class="chips">${f.chips.map(c=>`<button class="chip ${picks.includes(c)?'ok':''}" data-act="chip" data-scope="${scope}" data-id="${f.id}" data-v="${esc(c)}" ${dis}>${c}</button>`).join('')}</div></div>`;
+  }
+  return `<div class="q free ${ok?'done':''}"><div class="ico">${f.icon}</div><div class="body"><div class="nm">${f.name}${ok&&it.name?`：<span style="color:var(--ink)">${esc(it.name)}</span>`:''}</div>
+      ${f.dt?`<div class="dt">${f.dt}</div>`:''}<div class="rw">完成 ${rw}</div></div>
+      ${ok?`<div class="stamp" data-act="undoFree" data-scope="${scope}" data-id="${f.id}">過關<br>✨</div>`:''}
+      ${ok?'':`<div class="inp"><input data-scope="${scope}" data-id="${f.id}" placeholder="${f.ph}" value="${esc(it.name||'')}" maxlength="40" ${dis}>
+      <button class="go" data-act="doFree" data-scope="${scope}" data-id="${f.id}" ${dis}>完成！</button></div>`}</div>`;
+}
+
+function viewMonth(){
+  const m = cur.month, mk = mkey(m);
+  const isThis = mk===mkey(today());
+  const mi = monthInfo(mk);
+  let h = `<div class="sec-head"><h2>👑 每月挑戰</h2>
+    <div class="nav"><button data-act="mPrev">‹</button><span class="lbl">${m.getFullYear()} 年 ${m.getMonth()+1} 月</span><button data-act="mNext" ${isThis?'disabled':''}>›</button></div></div>`;
+  h += `<div class="path"><div class="path-top"><span>每月完成：一首歌、手作作品、做菜＋看完一本書</span></div>${pathBar(mi.n,MONTH.length,'👑')}</div><div class="quests">`;
+  MONTH.forEach(f => { h += freeCard(f, mi.m[f.id]||{}, 'month', `+${MONTH_STAR} ⭐`); });
+  h += `</div><div class="chest ${mi.all?'open':'locked'}"><span class="big">👑</span>
+    <p>${mi.all?`月之皇冠到手！+${MONTH_BONUS} ⭐`:'四個挑戰全部完成，就能戴上月之皇冠！'}</p></div>`;
+  return h;
+}
+
+function viewBadges(t){
+  const lv = lvOf(t.stars);
+  let h = `<div class="sec-head"><h2>🏅 我的徽章</h2><span style="font-weight:700;color:var(--ink2);font-size:13px">${BADGES.filter(b=>b.ok(t)).length} / ${BADGES.length}</span></div><div class="badges">`;
+  BADGES.forEach(b => { const ok = b.ok(t); h += `<div class="badge ${ok?'':'lock'}"><span class="e">${ok?b.e:'🔒'}</span><b>${b.n}</b><small>${b.d}</small></div>`; });
+  h += `</div><div class="sec-head"><h2 style="font-size:17px">✨ 等級之路</h2></div><div class="levels">`;
+  LEVELS.forEach((n,i) => { const l=i+1; h += `<div class="lv ${l===lv?'cur':l<lv?'past':'fut'}"><span class="n">Lv.${l}</span><span>${l<lv?'✅':l===lv?'👉':'🔒'} ${n}</span><span style="margin-left:auto;font-size:12px;color:var(--ink2)">${(l-1)*PER_LV} ⭐</span></div>`; });
+  h += `</div><p class="note">⭐ 星星怎麼拿：每日關卡 1～2 顆、每日全破 +${DAY_BONUS}、每週作品 +${WEEK_STAR}、週寶箱 +${WEEK_BONUS}、每月挑戰 +${MONTH_STAR}、月之皇冠 +${MONTH_BONUS}。每 ${PER_LV} 顆星升一級！星星也可以在「我的寵物」用來餵寵物、買配件（不會讓等級變低）。</p>`;
+  return h;
+}
+
+/* ========== 特效 ========== */
+let actx = null;
+function chime(big){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = big ? [523,659,784,1047,1319] : [784,1047];
+    notes.forEach((f,i) => {
+      const o = actx.createOscillator(), g = actx.createGain(); const t0 = actx.currentTime + i*0.09;
+      o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.18,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0+0.4);
+    });
+  }catch(e){}
+}
+function confetti(n=36){
+  const fx = $('#fx'); const em = ['🌸','💙','⭐','✨','💖','🦋','🎀','💎'];
+  for(let i=0;i<n;i++){
+    const s = document.createElement('span'); s.className='conf'; s.textContent = em[i%em.length];
+    s.style.left = Math.random()*100+'vw'; s.style.fontSize = (16+Math.random()*18)+'px';
+    s.style.animationDuration = (1.8+Math.random()*1.6)+'s'; s.style.animationDelay = (Math.random()*0.5)+'s';
+    fx.appendChild(s); setTimeout(()=>s.remove(), 4200);
+  }
+}
+function plus(el,txt){
+  const r = el.getBoundingClientRect(); const p = document.createElement('div'); p.className='plus'; p.textContent=txt;
+  p.style.left = (r.left+r.width/2)+'px'; p.style.top = (r.top)+'px'; document.body.appendChild(p); setTimeout(()=>p.remove(),1200);
+}
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+const CHEERS = ['太棒了！','好厲害！','過關成功！','你是最棒的！','繼續衝呀！','閃亮亮！','真了不起！'];
+const cheer = () => CHEERS[Math.floor(Math.random()*CHEERS.length)];
+
+let modalQueue = [];
+function showModal(html){ $('#modal').innerHTML = html; $('#mask').classList.add('show'); }
+function closeModal(){ $('#mask').classList.remove('show'); if(modalQueue.length){ const n = modalQueue.shift(); setTimeout(()=>n(),250); } }
+function celebrate(e,title,msg){
+  const fn = () => { chime(true); confetti(60); showModal(`<span class="e">${e}</span><h3>${title}</h3><p>${msg}</p><div class="btns"><button class="btn" data-act="close">耶！好開心 💖</button></div>`); };
+  if($('#mask').classList.contains('show')) modalQueue.push(fn); else fn();
+}
+function confirmBox(msg, onYes){
+  showModal(`<span class="e" style="animation:none">🤔</span><h3>要取消嗎？</h3><p>${msg}</p><div class="btns"><button class="btn gray" data-act="close">不用了</button><button class="btn" data-act="yes">確定取消</button></div>`);
+  pendingYes = onYes;
+}
+let pendingYes = null;
+
+/* ========== 互動 ========== */
+function dayRec(){ const k = key(cur.day); return state.days[k] || (state.days[k] = {}); }
+function scopeObj(scope){
+  if(scope==='week'){ const k = key(cur.week); return state.weeks[k] || (state.weeks[k] = {}); }
+  const k = mkey(cur.month); return state.months[k] || (state.months[k] = {});
+}
+function afterDone(el, stars, wasAllBefore){
+  chime(false); confetti(14); plus(el, `+${stars} ⭐ ${cheer()}`);
+  petCheer();
+  save(); render();
+  if(cur.tab==='day' && !wasAllBefore && dayAllDone(key(cur.day))){
+    celebrate('🏆','今日關卡全破！',`今天的任務全部完成，額外送你 ${DAY_BONUS} 顆星星！`);
+  }
+  if(cur.tab==='week' && weekInfo(cur.week).all && !wasAllBefore) celebrate('💎','週寶箱打開了！',`這週的任務全部完成！+${WEEK_BONUS} ⭐`);
+  if(cur.tab==='month' && monthInfo(mkey(cur.month)).all && !wasAllBefore) celebrate('👑','戴上月之皇冠！',`這個月的挑戰全部完成！+${MONTH_BONUS} ⭐`);
+}
+const allNow = () => cur.tab==='day' ? dayAllDone(key(cur.day)) : cur.tab==='week' ? weekInfo(cur.week).all : monthInfo(mkey(cur.month)).all;
+
+function ev(cat, date, task, act, note){ return {t:new Date().toLocaleString('zh-TW',{hour12:false}), cat, date, task, act, note:note||''}; }
+const scKey = sc => sc==='week' ? key(cur.week) : mkey(cur.month);
+const fname = (sc,id) => ((sc==='week'?WEEK_FREE:MONTH).find(x=>x.id===id)||{}).name || id;
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if(tab){ cur.tab = tab.dataset.tab; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act, id = b.dataset.id, sc = b.dataset.scope;
+  if(a==='close'){ pendingYes=null; closeModal(); return; }
+  if(['goPet','adopt','petFeed','petSnack','petBath','petPlay','pat','petSwitch','petRename','item'].includes(a)){ petAct(a, id, b); return; }
+  if(a==='yes'){ const f=pendingYes; pendingYes=null; closeModal(); f && f(); return; }
+  if(a==='dPrev'){ cur.day = addDays(cur.day,-1); return render(); }
+  if(a==='dNext'){ cur.day = addDays(cur.day,1); return render(); }
+  if(a==='dToday'){ cur.day = today(); return render(); }
+  if(a==='wPrev'){ cur.week = addDays(cur.week,-7); return render(); }
+  if(a==='wNext'){ cur.week = addDays(cur.week,7); return render(); }
+  if(a==='mPrev'){ cur.month = new Date(cur.month.getFullYear(),cur.month.getMonth()-1,1); return render(); }
+  if(a==='mNext'){ cur.month = new Date(cur.month.getFullYear(),cur.month.getMonth()+1,1); return render(); }
+  if(a==='doDay'){ const was = allNow(); dayRec()[id] = true; const q = DAILY.find(x=>x.id===id); pendingEv.push(ev('每日', key(cur.day), q.name, '完成')); return afterDone(b, q.star, was); }
+  if(a==='step'){
+    const rec = dayRec(); const was = allNow();
+    if(rec[id]){ delete rec[id]; save(); return render(); }
+    rec[id] = true; const q = DAILY.find(x=>x.steps && x.steps.some(s=>s.id===id));
+    if(isQDone(rec,q)){ pendingEv.push(ev('每日', key(cur.day), q.name, '完成')); return afterDone(b, q.star, was); }
+    chime(false); plus(b,'再一個就過關！'); save(); return render();
+  }
+  if((a==='undoDay'||a==='undoFree') && !isAdmin){ return askPin(() => b.click()); }
+  if(a==='undoDay'){
+    const q = DAILY.find(x=>x.id===id);
+    return confirmBox(`把「${q.name}」改回還沒完成？`, () => { const r = dayRec(); delete r[id]; (q.steps||[]).forEach(s=>delete r[s.id]); save(ev('每日', key(cur.day), q.name, '取消')); render(); });
+  }
+  if(a==='doFree'){
+    const inp = document.querySelector(`input[data-scope="${sc}"][data-id="${id}"]`);
+    const name = (inp && inp.value.trim()) || '';
+    if(!name){ toast('✏️ 先寫下作品名稱喔！'); inp && inp.focus(); return; }
+    const was = allNow(); scopeObj(sc)[id] = {done:true, name}; pendingEv.push(ev(sc==='week'?'每週':'每月', scKey(sc), fname(sc,id), '完成', name));
+    return afterDone(b, sc==='week'?WEEK_STAR:MONTH_STAR, was);
+  }
+  if(a==='chip'){
+    const o = scopeObj(sc); const it = o[id] || (o[id] = {picks:[]}); it.picks = it.picks || [];
+    const v = b.dataset.v; const was = allNow(); const before = !!it.done;
+    it.picks = it.picks.includes(v) ? it.picks.filter(x=>x!==v) : it.picks.concat(v);
+    it.done = it.picks.length>0;
+    if(it.done && !before){ pendingEv.push(ev('每月', scKey(sc), fname(sc,id), '完成', it.picks.join('、'))); return afterDone(b, MONTH_STAR, was); }
+    save(it.done ? ev('每月', scKey(sc), fname(sc,id), '更新', it.picks.join('、')) : ev('每月', scKey(sc), fname(sc,id), '取消')); return render();
+  }
+  if(a==='undoFree'){
+    return confirmBox('把這個任務改回還沒完成？', () => { const o = scopeObj(sc); delete o[id]; save(ev(sc==='week'?'每週':'每月', scKey(sc), fname(sc,id), '取消')); render(); });
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if(t.tagName!=='INPUT' || !t.dataset.scope) return;
+  const o = scopeObj(t.dataset.scope); const it = o[t.dataset.id] || (o[t.dataset.id] = {}); it.name = t.value; save();
+});
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter' && e.target.tagName==='INPUT' && e.target.dataset.scope){
+    const btn = document.querySelector(`[data-act="doFree"][data-scope="${e.target.dataset.scope}"][data-id="${e.target.dataset.id}"]`); btn && btn.click();
+  }
+});
+
+
+/* ========== 寵物養成 ========== */
+const PETS = {
+  dog:     {e:'🐶', n:'狗狗', def:'旺旺', like:'最愛玩丟球'},
+  cat:     {e:'🐱', n:'貓咪', def:'咪咪', like:'最愛被摸摸'},
+  hamster: {e:'🐹', n:'倉鼠', def:'豆豆', like:'最愛吃瓜子'},
+};
+const PET_STAGES = [{n:'寶寶',x:0,s:72},{n:'小可愛',x:80,s:88},{n:'好夥伴',x:250,s:104},{n:'閃亮成年',x:500,s:120}];
+const PET_ITEMS = [
+  {id:'bow',     e:'🎀', n:'蝴蝶結', c:8},
+  {id:'flower',  e:'🌸', n:'小花髮夾', c:8},
+  {id:'scarf',   e:'🧣', n:'溫暖圍巾', c:15},
+  {id:'glasses', e:'🕶️', n:'酷酷墨鏡', c:15},
+  {id:'crown',   e:'👑', n:'閃亮皇冠', c:30},
+];
+const FEED_COST = 2, SNACK_COST = 3, PLAY_MAX = 3;
+const petSlots = lv => 1 + (lv>=3?1:0) + (lv>=5?1:0);
+const P = () => state.pets;
+const activePet = () => P() && P().owned[P().active];
+const petStage = p => { let i=0; PET_STAGES.forEach((s,k)=>{ if((p.exp||0)>=s.x) i=k; }); return i; };
+function petNow(p){
+  const hrs = Math.max(0,(Date.now()-(p.last||Date.now()))/3600000);
+  return { full:Math.max(0,p.full-3*hrs), happy:Math.max(0,p.happy-2*hrs), clean:Math.max(0,p.clean-1.5*hrs) };
+}
+function petApply(p, fn){
+  const n = petNow(p); p.full=n.full; p.happy=n.happy; p.clean=n.clean; p.last=Date.now();
+  const before = petStage(p); fn(p);
+  ['full','happy','clean'].forEach(k => p[k] = Math.max(0, Math.min(100, Math.round(p[k]))));
+  return petStage(p) > before;
+}
+function petMood(p){
+  const n = petNow(p);
+  if(n.full < 30) return {sad:true, t:'肚子好餓喔… 🍖'};
+  if(n.clean < 30) return {sad:true, t:'身體髒髒的，想洗澡 🛁'};
+  if(n.happy < 30) return {sad:true, t:'好無聊，陪我玩嘛 🎾'};
+  if(n.full>80 && n.happy>80 && n.clean>80) return {sad:false, t:'今天超級幸福！💕'};
+  return {sad:false, t:['謝謝你照顧我 💖','一起加油闖關吧！⭐','最喜歡你了 🥰'][Math.floor(Date.now()/60000)%3]};
+}
+function coins(t){ t = t || totals(); return Math.max(0, t.stars - ((P() && P().spent) || 0)); }
+
+function petTeaser(){
+  const p = activePet();
+  if(!P()) return `<div class="pet-teaser" data-act="goPet"><span class="pe">🐾</span><div class="pt">領養一隻寵物吧！<small>完成任務賺星星，就能照顧牠長大</small></div><button class="go2">去領養</button></div>`;
+  const m = petMood(p);
+  return `<div class="pet-teaser" data-act="goPet"><span class="pe">${PETS[p.type].e}</span><div class="pt">${esc(p.name)}：${m.t}<small>完成關卡，${esc(p.name)}也會更開心！</small></div><button class="go2">去照顧</button></div>`;
+}
+function petCheer(){
+  const p = activePet(); if(!p) return;
+  const up = petApply(p, x => { x.exp = (x.exp||0)+3; x.happy += 5; });
+  if(up) setTimeout(()=>stageUp(p), 600);
+}
+function stageUp(p){ const s = PET_STAGES[petStage(p)]; celebrate(PETS[p.type].e, `${p.name} 長大了！`, `變成「${s.n}」了，謝謝你用心照顧 💕`); }
+
+function viewPet(t){
+  const lv = lvOf(t.stars), c = coins(t);
+  let h = `<div class="sec-head"><h2>🐾 我的寵物</h2><span class="coins">⭐ ${c} <small style="font-size:11px;color:var(--ink2)">可用星星</small></span></div>`;
+  if(!P()){
+    h += `<p class="note" style="margin-top:0">選一隻寵物當你的闖關夥伴！完成任務得到的星星，可以拿來餵牠、買小配件喔。</p><div class="pet-pick">`;
+    Object.keys(PETS).forEach(k => { h += `<button class="pick" data-act="adopt" data-id="${k}"><span class="ae">${PETS[k].e}</span><b>${PETS[k].n}</b><small>${PETS[k].like}</small></button>`; });
+    return h + '</div>';
+  }
+  const pp = P(), p = activePet(), n = petNow(p), m = petMood(p), st = petStage(p), S = PET_STAGES[st], next = PET_STAGES[st+1];
+  const tk = key(today());
+  const bathed = p.bathDay===tk, plays = p.playDay===tk ? (p.playN||0) : 0;
+  const bar = (lbl,v,col) => `<div class="bar-row"><span class="bl">${lbl}</span><div class="bt"><div class="bf" style="width:${v}%;background:${col}"></div></div><span class="bn">${Math.round(v)}</span></div>`;
+  h += `<div class="pet-room"><span class="win">☁️</span><div class="rug"></div>
+    <div class="pet-name">${esc(p.name)}<button data-act="petRename">✏️</button></div>
+    <span class="pet-stage">${S.n}${next?` · 再 ${next.x-(p.exp||0)} 點長大`:' · 最高等級 ✨'}</span><br>
+    <span class="bubble">${m.t}</span><br>
+    <div class="pet-wrap ${m.sad?'sad':''}" id="petWrap" data-act="pat" style="font-size:${S.s}px">
+      <span class="pet-e">${PETS[p.type].e}</span>
+      ${(p.wear||[]).map(id=>`<span class="acc ${id}">${PET_ITEMS.find(i=>i.id===id).e}</span>`).join('')}
+    </div>
+  </div>
+  <div class="path" style="margin-top:12px"><div class="bars">
+    ${bar('🍖 飽足', n.full, 'linear-gradient(90deg,#ffb36b,#ffd27a)')}
+    ${bar('💖 心情', n.happy, 'linear-gradient(90deg,#ff8fc7,#ffc2df)')}
+    ${bar('🫧 清潔', n.clean, 'linear-gradient(90deg,#6bb8ff,#a9d6ff)')}
+    ${bar('🌱 成長', next ? ((p.exp||0)-S.x)/(next.x-S.x)*100 : 100, 'linear-gradient(90deg,#9be3a8,#c7f0b0)')}
+  </div></div>
+  <div class="acts">
+    <button class="act" data-act="petFeed" ${c<FEED_COST?'disabled':''}><span class="ae">🍖</span><b>餵飯</b><small>用 ${FEED_COST} ⭐</small></button>
+    <button class="act" data-act="petSnack" ${c<SNACK_COST?'disabled':''}><span class="ae">🍰</span><b>吃點心</b><small>用 ${SNACK_COST} ⭐</small></button>
+    <button class="act" data-act="petBath" ${bathed?'disabled':''}><span class="ae">🛁</span><b>洗澡澡</b><small>${bathed?'今天洗過囉':'每天 1 次・免費'}</small></button>
+    <button class="act" data-act="petPlay" ${plays>=PLAY_MAX?'disabled':''}><span class="ae">🎾</span><b>一起玩</b><small>今天還能玩 ${PLAY_MAX-plays} 次</small></button>
+  </div>
+  <p class="note">💡 點寵物可以摸摸牠！完成每日關卡，寵物也會變開心、長大一點點。</p>
+  <div class="sec-head" style="margin-top:12px"><h2 style="font-size:17px">🎀 配件小舖</h2></div><div class="shop">`;
+  PET_ITEMS.forEach(it => {
+    const own = (pp.items||[]).includes(it.id), wear = (p.wear||[]).includes(it.id);
+    h += `<button class="item ${wear?'wear':''}" data-act="item" data-id="${it.id}" ${!own && c<it.c ? 'disabled style="opacity:.5"' : ''}><span class="ae">${it.e}</span><b>${it.n}</b><small>${own ? (wear?'戴著中・點我拿下':'點我戴上') : `${it.c} ⭐ 購買`}</small></button>`;
+  });
+  h += `</div><div class="sec-head" style="margin-top:12px"><h2 style="font-size:17px">🏠 寵物之家</h2><span style="font-size:12px;font-weight:700;color:var(--ink2)">可養 ${petSlots(lv)} / 3 隻</span></div><div class="pet-pick">`;
+  const ownedN = Object.keys(pp.owned).length;
+  Object.keys(PETS).forEach(k => {
+    const o = pp.owned[k];
+    if(o) h += `<button class="pick ${pp.active===k?'on':''}" data-act="petSwitch" data-id="${k}"><span class="ae">${PETS[k].e}</span><b>${esc(o.name)}</b><small>${pp.active===k?'陪伴中':'點我切換'}</small></button>`;
+    else if(ownedN < petSlots(lv)) h += `<button class="pick" data-act="adopt" data-id="${k}"><span class="ae">${PETS[k].e}</span><b>${PETS[k].n}</b><small>可以領養囉！</small></button>`;
+    else h += `<div class="pick lock"><span class="ae">${PETS[k].e}</span><b>${PETS[k].n}</b><small>${ownedN<2?'Lv.3':'Lv.5'} 解鎖</small></div>`;
+  });
+  return h + '</div>';
+}
+
+function petAct(a, id, b){
+  const t = totals(), c = coins(t);
+  if(a==='goPet'){ cur.tab='pet'; render(); window.scrollTo({top:0,behavior:'smooth'}); return true; }
+  if(a==='adopt'){
+    const k = id;
+    showModal(`<span class="e" style="animation:none">${PETS[k].e}</span><h3>幫牠取名字</h3><p>你的新${PETS[k].n}叫什麼名字呢？</p>
+      <input id="petNameInp" maxlength="10" value="${PETS[k].def}">
+      <div class="btns"><button class="btn gray" data-act="close">再想想</button><button class="btn" id="petNameOk">就叫這個！</button></div>`);
+    setTimeout(()=>{ const i=$('#petNameInp'); i && i.select(); },100);
+    $('#petNameOk').onclick = () => {
+      const name = $('#petNameInp').value.trim() || PETS[k].def;
+      if(!state.pets) state.pets = {active:k, owned:{}, items:[], spent:0};
+      state.pets.owned[k] = {type:k, name, full:80, happy:80, clean:80, exp:0, last:Date.now(), wear:[]};
+      state.pets.active = k;
+      closeModal(); save(ev('寵物', key(today()), name, '領養', PETS[k].n)); render();
+      celebrate(PETS[k].e, `歡迎 ${name}！`, `${name} 成為你的闖關夥伴了！記得每天照顧牠喔 💕`);
+    };
+    return true;
+  }
+  const p = activePet(); if(!p) return false;
+  const spend = n => { state.pets.spent = (state.pets.spent||0) + n; };
+  const done = (msg, up, heart='💖') => {
+    chime(false); save(); render();
+    const w = $('#petWrap'); if(w){ w.classList.add('jump'); const r=w.getBoundingClientRect();
+      for(let i=0;i<4;i++){ const d=document.createElement('div'); d.className='heart'; d.textContent=heart;
+        d.style.left=(r.left+r.width/2+(Math.random()*80-40))+'px'; d.style.top=(r.top+Math.random()*30)+'px'; d.style.animationDelay=(i*0.12)+'s';
+        document.body.appendChild(d); setTimeout(()=>d.remove(),1400);} }
+    toast(msg); if(up) setTimeout(()=>stageUp(p), 700);
+  };
+  if(a==='petFeed'){ if(c<FEED_COST) return toast('⭐ 星星不夠，先去闖關吧！'), true;
+    spend(FEED_COST); const up = petApply(p, x=>{ x.full+=35; x.happy+=5; x.exp=(x.exp||0)+10; }); done(`${p.name}：好好吃！謝謝你 🍖`, up, '🍖'); return true; }
+  if(a==='petSnack'){ if(c<SNACK_COST) return toast('⭐ 星星不夠，先去闖關吧！'), true;
+    spend(SNACK_COST); const up = petApply(p, x=>{ x.full+=10; x.happy+=25; x.exp=(x.exp||0)+8; }); done(`${p.name}：點心最棒了！🍰`, up, '🍰'); return true; }
+  if(a==='petBath'){ const up = petApply(p, x=>{ x.clean=100; x.happy+=5; x.exp=(x.exp||0)+6; x.bathDay=key(today()); }); done(`${p.name} 洗得香噴噴！🫧`, up, '🫧'); return true; }
+  if(a==='petPlay'){ const tk=key(today()); const up = petApply(p, x=>{ if(x.playDay!==tk){ x.playDay=tk; x.playN=0; } x.playN++; x.happy+=15; x.full-=5; x.exp=(x.exp||0)+5; });
+    done(`${p.name}：好好玩！再玩一次嘛～ 🎾`, up, '🎾'); return true; }
+  if(a==='pat'){ const w=$('#petWrap'); if(w){ w.classList.remove('jump'); void w.offsetWidth; w.classList.add('jump'); const r=w.getBoundingClientRect();
+      const d=document.createElement('div'); d.className='heart'; d.textContent='💕'; d.style.left=(r.left+r.width/2)+'px'; d.style.top=r.top+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),1100); }
+    chime(false); return true; }
+  if(a==='petSwitch'){ state.pets.active = id; save(); render(); toast(`${state.pets.owned[id].name} 來陪你了！`); return true; }
+  if(a==='petRename'){
+    showModal(`<span class="e" style="animation:none">${PETS[p.type].e}</span><h3>改名字</h3><p>幫${PETS[p.type].n}換個新名字</p>
+      <input id="petNameInp" maxlength="10" value="${esc(p.name)}">
+      <div class="btns"><button class="btn gray" data-act="close">取消</button><button class="btn" id="petNameOk">好了！</button></div>`);
+    $('#petNameOk').onclick = () => { p.name = $('#petNameInp').value.trim() || p.name; closeModal(); save(); render(); };
+    return true;
+  }
+  if(a==='item'){
+    const it = PET_ITEMS.find(i=>i.id===id); const pp = state.pets; pp.items = pp.items||[]; p.wear = p.wear||[];
+    if(!pp.items.includes(id)){
+      if(c < it.c) return toast('⭐ 星星不夠，先去闖關吧！'), true;
+      spend(it.c); pp.items.push(id); p.wear.push(id); save(ev('寵物', key(today()), p.name, '買配件', it.n)); render();
+      chime(true); confetti(20); toast(`買到「${it.n}」了！幫 ${p.name} 戴上 ✨`); return true;
+    }
+    p.wear = p.wear.includes(id) ? p.wear.filter(x=>x!==id) : p.wear.concat(id); save(); render(); return true;
+  }
+  return false;
+}
+
+/* ========== 家長（管理員）模式 ========== */
+let isAdmin = false;
+function askPin(then){
+  showModal(`<span class="e" style="animation:none">🔑</span><h3>家長密碼</h3><p>取消打卡、補打卡需要家長密碼</p>
+    <input id="pinInp" type="password" inputmode="numeric" maxlength="8" placeholder="輸入密碼">
+    <div class="btns"><button class="btn gray" data-act="close">取消</button><button class="btn" id="pinOk">確定</button></div>`);
+  setTimeout(()=>{ const i=$('#pinInp'); i && i.focus(); },100);
+  const go = () => {
+    const pin = $('#pinInp').value.trim(); if(!pin) return;
+    const done = ok => {
+      if(!ok){ toast('❌ 密碼不對喔'); $('#pinInp').value=''; return; }
+      isAdmin = true; closeModal(); updateAdminBtn(); render(); toast('🔓 已進入家長模式');
+      if(then) setTimeout(then, 300);
+    };
+    if(GS) GS.withSuccessHandler(done).withFailureHandler(()=>toast('⚠️ 連線失敗，請再試一次')).verifyPin(pin);
+    else toast('⚠️ 需要連上網路才能驗證');
+  };
+  $('#pinOk').onclick = go;
+  $('#pinInp').onkeydown = e => { if(e.key==='Enter') go(); };
+}
+function updateAdminBtn(){ $('#adminBtn').textContent = isAdmin ? '🔓 離開家長模式' : '🔑 家長'; }
+$('#adminBtn').onclick = () => {
+  if(isAdmin){ isAdmin = false; updateAdminBtn(); render(); toast('🔒 已離開家長模式'); }
+  else askPin();
+};
+$('#editName').onclick = () => {
+  showModal(`<span class="e" style="animation:none">🐰</span><h3>你叫什麼名字？</h3><p>星星兔想記住你的名字！</p>
+    <input id="nameInp" maxlength="12" placeholder="輸入名字" value="${esc(state.name)}">
+    <div class="btns"><button class="btn gray" data-act="close">取消</button><button class="btn" id="nameOk">好了！</button></div>`);
+  setTimeout(()=>{ const i=$('#nameInp'); i && i.focus(); },100);
+  $('#nameOk').onclick = () => { state.name = $('#nameInp').value.trim(); save(); closeModal(); render(); toast(`嗨 ${state.name||'小勇者'}！🌸`); };
+};
+$('#mascot').onclick = () => { chime(false); confetti(10); toast(['星星兔幫你加油！💖','一起闖關吧！🌈','你今天好棒！⭐'][Math.floor(Math.random()*3)]); };
+$('#mask').addEventListener('click', e => { if(e.target.id==='mask'){ pendingYes=null; closeModal(); } });
+
+/* ========== 儲存（Google 試算表） ========== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbys6wGLiu8Td1dMMOgLY2wWBNaYUeRqK_KtqGPoT7XDvSmxH5EeoYW4wIH8XJcHw3Kl/exec';
+function apiCall(action, args){
+  return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action, args})})
+    .then(r => r.json()).then(j => { if(j.error) throw new Error(j.error); return j.result; });
+}
+function gsRunner(){
+  let ok = ()=>{}, fail = ()=>{};
+  const r = new Proxy({}, {get(_, name){
+    if(name==='withSuccessHandler') return fn => { ok = fn; return r; };
+    if(name==='withFailureHandler') return fn => { fail = fn; return r; };
+    return (...args) => apiCall(name, args).then(v => ok(v), e => fail(e));
+  }});
+  return r;
+}
+const GS = { withSuccessHandler: fn => gsRunner().withSuccessHandler(fn), withFailureHandler: fn => gsRunner().withFailureHandler(fn) };
+let writing = false, dirty = false, timer = null, pendingEv = [];
+function save(ev){ state.updated = Date.now(); saveLocal(); if(ev) pendingEv.push(Object.assign({t:new Date().toLocaleString('zh-TW',{hour12:false})}, ev)); clearTimeout(timer); timer = setTimeout(push, 900); }
+function push(){
+  if(!GS) return; if(writing){ dirty = true; return; }
+  writing = true; const evs = pendingEv.splice(0);
+  GS.withSuccessHandler(r => {
+      writing = false;
+      if(r && r!=='ok'){ try{ adopt(JSON.parse(r)); }catch(e){} }
+      setSync('☁️ 已存到 Google');
+      if(dirty){ dirty = false; push(); }
+    })
+    .withFailureHandler(() => { writing = false; pendingEv = evs.concat(pendingEv); setSync('⚠️ 暫存在這台裝置'); })
+    .saveState(JSON.stringify(state), evs);
+}
+function setSync(t){ $('#sync').textContent = t; }
+function adopt(d){
+  if(d && typeof d==='object' && d.v && (d.updated||0) > (state.updated||0)){ state = Object.assign(blank(), d); saveLocal(); lastT = totals(); render(); }
+}
+function pull(){
+  if(!GS) return;
+  setSync('⏳ 讀取中…');
+  GS.withSuccessHandler(r => {
+      let d = null; try{ d = r ? JSON.parse(r) : null; }catch(e){}
+      if(d && (d.updated||0) > (state.updated||0)) adopt(d);
+      else if((state.updated||0) > ((d && d.updated)||0)) push();
+      setSync('☁️ 已存到 Google');
+    })
+    .withFailureHandler(() => setSync('⚠️ 暫存在這台裝置'))
+    .getState();
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && !writing) pull(); });
+
+/* ========== 背景裝飾 ========== */
+(() => {
+  const em = ['🌸','💙','⭐','☁️','🎀','✨','🦋','💖']; const box = $('#bgDeco');
+  for(let i=0;i<14;i++){ const s=document.createElement('span'); s.textContent=em[i%em.length];
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%'; s.style.fontSize=(16+Math.random()*20)+'px'; s.style.animationDelay=(-Math.random()*9)+'s'; box.appendChild(s); }
+})();
+
+loadLocal();
+lastT = totals();
+render();
+pull();
+window.addEventListener('online', () => { if(!writing) pull(); });
+if('serviceWorker' in navigator){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+// 每分鐘檢查是否跨日
+setInterval(() => { const t = today(); if(cur.tab==='day' && key(cur.day)!==key(t) && Math.abs(t-cur.day)===86400000){ cur.day = t; render(); } }, 60000);
+</script>
+</body>
+</html>
