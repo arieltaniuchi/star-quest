@@ -245,6 +245,7 @@ body{
 .item.wear small{color:#3a86d6}
 .heart{position:fixed;z-index:61;pointer-events:none;font-size:26px;animation:rise 1s ease-out forwards}
 
+.eng-link{display:inline-block;margin:6px 0 2px;padding:6px 14px;border-radius:99px;background:#ff6fae;color:#fff;font-weight:800;font-size:13px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -383,6 +384,8 @@ function totals(){
   for(const k in state.months){
     const mi = monthInfo(k); stars += mi.n*MONTH_STAR; monthDone += mi.n; if(mi.all){ stars += MONTH_BONUS; crowns++; }
   }
+  // 英文闖關的星星（由英文闖關 App 存進 state.eng）
+  const engStars = (state.eng && +state.eng.stars) || 0; stars += engStars;
   // streak
   let streak=0, d=today();
   if(!dayAllDone(key(d))) d = addDays(d,-1);
@@ -394,7 +397,7 @@ function totals(){
   });
   let pianoDays=0, engDays=0;
   for(const k in state.days){ const r=state.days[k]; if(r.piano) pianoDays++; if(r.eng_ipad&&r.eng_write) engDays++; }
-  return {stars, perfectDays, questDone, chests, freeDone, crowns, monthDone, streak, best:Math.max(best,streak), pianoDays, engDays};
+  return {stars, engStars, perfectDays, questDone, chests, freeDone, crowns, monthDone, streak, best:Math.max(best,streak), pianoDays, engDays};
 }
 const BADGES = [
   {e:'🌟', n:'第一顆星星', d:'完成第一個關卡', ok:t=>t.questDone>=1},
@@ -474,7 +477,7 @@ function viewDay(){
     const ok = isQDone(rec,q);
     h += `<div class="q ${q.blue?'blue':''} ${ok?'done':''}" style="animation-delay:${i*60}ms">
       <div class="ico">${q.icon}</div>
-      <div class="body"><div class="nm">${q.name}</div>${q.dt?`<div class="dt">${q.dt}</div>`:''}
+      <div class="body"><div class="nm">${q.name}</div>${q.dt?`<div class="dt">${q.dt}</div>`:''}${q.id==='english'?`<a class="eng-link" href="english/">📱 打開英文闖關 →</a>`:''}
         <div class="rw">完成 +${q.star} ⭐</div>
         ${q.steps?`<div class="steps">${q.steps.map(s=>`<button class="step ${rec[s.id]?'ok':''}" data-act="step" data-id="${s.id}" ${future?'disabled':''}>${rec[s.id]?'✅ ':''}${s.label}</button>`).join('')}</div>`:''}
       </div>
