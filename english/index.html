@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英文闖關">
+<title>英文闖關</title>
+<meta name="claude:search" content="A children's English learning quest app that follows an elementary school textbook series from grade 3 to grade 6. A map of eight regions holds unit levels with vocabulary, sentence, phonics and spelling stations, a boss level per region, daily review and a parent panel; words are spoken aloud. Cheerful pink and sky-blue game style, similar to Duolingo for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful game for a 10-year-old girl, calm enough to study with
+   IDEA: a storybook adventure map, one region per textbook
+   PICTURE: the map trail of stepping-stone levels; quiz card with big pictures
+   COLOUR and TYPE: sky blue ground, candy pink accent, a pastel tint per region; Baloo 2 + Noto Sans TC
+   LAYOUT: header → daily card → regions stacked; sheets and quiz as full views; iPad-first, one column */
+:root{color-scheme:light dark;--bg:light-dark(#dff2ff,#14203a);--card:light-dark(#fff,#1f2d4d);--soft:light-dark(#f2f7ff,#2a3a60);--ink:light-dark(#23304f,#eef3ff);--mute:light-dark(#6a7795,#a9b6d6);--pink:#ff6fae;--pinkd:#e04b8f;--blue:#4fa8ff;--blued:#2c7fd1;--lock:light-dark(#c9d3e6,#3a4766);--ok:#2fbf71;--no:#ff5a5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.en,.opt,.tile,.slot,.wc b,.sc{font-family:"Baloo 2","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;-webkit-tap-highlight-color:transparent;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+.wrap{max-width:780px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+.hide{display:none!important}
+.chip{background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.08);white-space:nowrap}
+.main{background:var(--pink);color:#fff;font-weight:900;font-size:19px;border-radius:18px;padding:0 28px;min-height:54px;box-shadow:0 5px 0 var(--pinkd)}
+.main:disabled{background:var(--lock);box-shadow:none}
+.kind{color:var(--pinkd);font-weight:900;font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{margin:0 auto 0 0;font-size:clamp(28px,5vw,38px);line-height:1.1;font-weight:900}
+.pbtn{background:var(--card);border-radius:99px;padding:0 14px;font-weight:700;font-size:15px;color:var(--mute);min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.bar{height:10px;border-radius:9px;background:var(--lock);overflow:hidden;margin-top:6px;max-width:260px}.bar i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.daily{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:18px;box-shadow:0 4px 0 rgba(0,0,0,.07)}
+.daily .ico{font-size:40px}.daily b{display:block;font-size:18px}.daily small{color:var(--mute)}
+.daily .main{margin-left:auto;font-size:17px;padding:0 20px;min-height:48px}
+.reg{background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,var(--bg)),color-mix(in srgb,var(--rc) 25%,var(--bg)));border-radius:28px;padding:16px 12px 22px;margin-bottom:18px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 16px}
+.rh b{display:block;font-size:19px}.rh small{color:var(--mute);font-size:14px}.rh span{font-weight:900;font-size:18px}
+.path{display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.node{display:flex;flex-direction:column;align-items:center;margin:12px 0 2px;width:50%}
+.node:nth-child(4n+2){transform:translateX(-36%)}.node:nth-child(4n){transform:translateX(36%)}
+.dot{width:80px;height:80px;border-radius:50%;font-size:32px;font-weight:800;background:var(--lock);color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.16);display:grid;place-items:center}
+.done .dot{background:var(--blue);box-shadow:0 7px 0 var(--blued)}
+.open .dot{background:#fff;color:var(--ink);box-shadow:0 7px 0 var(--pink)}
+.now .dot{background:var(--pink);color:#fff;box-shadow:0 7px 0 var(--pinkd);animation:bob 1.6s ease-in-out infinite}
+.boss .dot{width:92px;height:92px;border-radius:26px}
+.boss.open .dot{background:#ffd34d;box-shadow:0 7px 0 #d9a520}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.node span{margin-top:8px;font-size:14px;font-weight:700;background:var(--card);padding:2px 10px;border-radius:99px;text-align:center;max-width:180px}
+.node em{font-style:normal;font-size:13px;font-weight:800}
+.foot-note{text-align:center;color:var(--mute);font-size:13px}
+</style>
+<main class="wrap" id="mapView">
+  <div class="top"><h1>英文闖關 🗺️</h1><div class="chip" id="starChip">⭐ 0</div><a class="pbtn home" href="../">🏠 星星闖關樂園</a><button class="pbtn" id="parentBtn">家長</button></div>
+  <div class="daily" id="daily"></div>
+  <div id="regions"></div>
+  <p class="foot-note" id="sync">⏳ 連線中…</p><p class="foot-note">英文星星會加進星星闖關樂園，可以拿去餵寵物。內容依康軒 Wonder World 1～8 冊。</p>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;background:rgba(20,30,60,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:16px}
+.sh{background:var(--card);border-radius:28px;width:min(720px,100%);max-height:90vh;overflow:auto;padding:20px clamp(16px,4vw,28px) 24px;position:relative}
+.sh h2{margin:2px 0 0;font-size:clamp(24px,4vw,30px);line-height:1.15;padding-right:50px}
+.zh{color:var(--mute);margin:2px 0 12px}
+.x{position:absolute;top:14px;right:14px;background:var(--soft);border-radius:14px;width:46px;font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:12px}
+.wc{background:var(--soft);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:0}
+.wc i{font-style:normal;font-size:34px;line-height:1.2}.wc b{font-size:19px;line-height:1.2}.wc small{color:var(--mute);font-size:13px}
+.sents{display:grid;gap:8px;margin-bottom:12px}
+.sc{background:light-dark(#fff0f7,#4a2b47);border-radius:16px;padding:10px 14px;text-align:left;font-size:18px;line-height:1.35}
+.rule{background:var(--soft);border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.rule button{min-height:36px;padding:0 10px;border-radius:10px;background:var(--card);margin:3px 2px;font-family:"Baloo 2",sans-serif;font-size:17px}
+.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stn{background:var(--blue);color:#fff;border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;box-shadow:0 5px 0 var(--blued)}
+.stn span{font-size:30px}.stn b{font-size:18px}.stn em{font-style:normal;font-size:14px}
+.stn.ok{background:var(--ok);box-shadow:0 5px 0 #23955a}
+.stn:disabled{background:var(--lock);box-shadow:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+.prow{display:grid;gap:6px;margin:14px 0}
+.prow label{font-weight:700}
+.prow input,.prow select{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:2px solid var(--lock);padding:0 12px;background:var(--soft);color:var(--ink)}
+.weak{display:flex;flex-wrap:wrap;gap:6px}.weak span{background:var(--soft);border-radius:10px;padding:2px 10px;font-family:"Baloo 2",sans-serif}
+.danger{background:transparent;color:var(--no);font-weight:800;text-decoration:underline}
+</style>
+<div class="overlay hide" id="overlay"><div class="sh" id="sheet"></div></div>
+<div class="toast hide" id="toast"></div>
+
+<style>
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.qhead .x{position:static;background:var(--card)}
+.prog{flex:1;height:16px;border-radius:9px;background:var(--card);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.card{background:var(--card);border-radius:28px;padding:20px clamp(16px,4vw,32px) 24px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.ask{font-size:clamp(21px,4vw,27px);font-weight:900;margin:2px 0 14px;line-height:1.3}
+.ask.enq{font-family:"Baloo 2","Noto Sans TC",sans-serif}
+.big{display:flex;align-items:center;justify-content:center;gap:16px;min-height:120px;margin-bottom:16px}
+.pic{font-size:100px;line-height:1}
+.say{background:var(--blue);color:#fff;border-radius:50%;width:110px;height:110px;font-size:46px;box-shadow:0 7px 0 var(--blued)}
+.say:active{transform:translateY(4px);box-shadow:0 3px 0 var(--blued)}
+.say.sm{width:56px;height:56px;font-size:24px;box-shadow:0 4px 0 var(--blued)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+.opt{background:var(--soft);border-radius:20px;padding:12px 8px;font-size:26px;font-weight:800;line-height:1.2;box-shadow:0 5px 0 light-dark(#d3e2f7,#15203a);border:3px solid transparent;overflow-wrap:anywhere}
+.long .opt{font-size:22px;text-align:left;padding:12px 18px}
+.opt.sel{border-color:var(--blue)}.opt.right{border-color:var(--ok);background:light-dark(#e3f9ec,#1f4a35)}.opt.wrong{border-color:var(--no);background:light-dark(#ffe6e6,#5a2530)}
+.slots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:68px;margin-bottom:14px}
+.slot{min-width:52px;height:62px;border-bottom:4px solid var(--lock);display:grid;place-items:center;font-size:34px;font-weight:800;padding:0 4px}
+.slots.w .slot{min-width:64px;font-size:24px;padding:0 6px}
+.tiles{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.tile{min-width:58px;height:58px;padding:0 14px;border-radius:16px;background:light-dark(#fff0f7,#4a2b47);font-size:28px;font-weight:800;box-shadow:0 5px 0 light-dark(#ffc9e2,#2c1629)}
+.tiles.w .tile{font-size:22px}
+.tile.used{visibility:hidden}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
+.foot{position:sticky;bottom:0;margin-top:18px;padding:14px;border-radius:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card)}
+.foot.good{background:light-dark(#dcf7e7,#1f4a35)}.foot.bad{background:light-dark(#ffe3e3,#5a2530)}
+.msg{flex:1;font-weight:900;font-size:19px}.msg small{display:block;font-weight:600;font-size:16px;color:var(--mute);font-family:"Baloo 2","Noto Sans TC",sans-serif}
+@media(max-width:600px){.opt{font-size:21px}.long .opt{font-size:19px}.pic{font-size:80px}.slot{min-width:42px;font-size:28px}.tile{min-width:48px;height:52px;font-size:24px}.node{width:70%}.node:nth-child(4n+2){transform:translateX(-18%)}.node:nth-child(4n){transform:translateX(18%)}}
+</style>
+<main class="wrap hide" id="quizView">
+  <div class="qhead"><button class="x" id="quit" aria-label="離開">✕</button><div class="prog"><i id="prog"></i></div><div class="chip" id="hearts"></div></div>
+  <div class="card" id="qcard"></div>
+  <div class="foot" id="foot"><div class="msg" id="msg"></div><button class="main" id="check" disabled>檢查</button></div>
+</main>
+
+<style>
+.result{text-align:center}
+.trophy{font-size:100px;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.stars{font-size:48px;letter-spacing:6px;margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--soft);border-radius:18px;padding:12px 4px}.stat b{display:block;font-size:26px}
+.note{background:light-dark(#fff0f7,#4a2b47);border-radius:18px;padding:12px 16px;margin-bottom:18px;font-weight:700}
+.ghost{color:var(--mute);font-weight:700;text-decoration:underline;margin-left:8px}
+</style>
+<main class="wrap hide" id="doneView"><div class="card result" id="result"></div></main>
+
+<script>
+{
+/* ---------- 內容資料：康軒 Wonder World 1～8 ---------- */
+const REG=[
+ {n:'字母島',b:'Wonder World 1',g:'三上・複習',c:'#ffc2dc',boss:'字母島守門員'},
+ {n:'動物草原',b:'Wonder World 2',g:'三下・複習',c:'#bfeec4',boss:'草原大獅王'},
+ {n:'天氣山谷',b:'Wonder World 3',g:'四上',c:'#bfe3ff',boss:'地震怪'},
+ {n:'娃娃屋小鎮',b:'Wonder World 4',g:'四下',c:'#ffe0b8',boss:'動物園長'},
+ {n:'水果市集',b:'Wonder World 5',g:'五上',c:'#ffd6d6',boss:'果汁魔王'},
+ {n:'城市冒險',b:'Wonder World 6',g:'五下',c:'#d9d2ff',boss:'城市大迷宮'},
+ {n:'世界之旅',b:'Wonder World 7',g:'六上',c:'#c4f1ec',boss:'環遊世界號'},
+ {n:'夢想之星',b:'Wonder World 8',g:'六下',c:'#fff1a8',boss:'畢業大魔王'}];
+// [區域, 關名, 中文主題, 單字(英|中|圖|*必拼), 句型(問=>答||...), 發音重點, 發音字]
+const RAW=[
+[0,'Get Ready','字母與數字','one|一|1️⃣|*;two|二|2️⃣|*;three|三|3️⃣|*;four|四|4️⃣|*;five|五|5️⃣|*','','字母 A～E 的字音','ant,bed,cat,dog,egg'],
+[0,'U1 The Birthday Party','年齡','six|六|6️⃣|*;seven|七|7️⃣|*;eight|八|8️⃣|*;nine|九|9️⃣|*;ten|十|🔟|*',"How old are you?=>I'm nine.||How old are you?=>I'm ten years old.",'字母 F～J 的字音','fish,goat,hat,igloo,jam'],
+[0,'U2 Poor Kevin','心情','happy|快樂|😊|*;sad|難過|😢|*;angry|生氣|😠;hungry|餓|🤤;thirsty|渴|🥤',"Are you hungry?=>Yes, I am.||Are you sad?=>No, I'm not.",'字母 K～O 的字音','kite,lion,moon,nose,ox'],
+[0,"U3 At B&J's Toys",'玩具','ball|球|⚽|*;car|汽車|🚗|*;doll|洋娃娃|🪆|*;kite|風箏|🪁|*;robot|機器人|🤖;yo-yo|溜溜球|🪀',"What's this?=>It's a kite.||What's that?=>It's a robot.",'字母 P～T 的字音','pig,queen,rat,sun,ten'],
+[0,"U4 Baby Dragon's Toys",'顏色','red|紅色|🟥|*;blue|藍色|🟦|*;green|綠色|🟩|*;pink|粉紅色|🌸|*;yellow|黃色|🟨|*;purple|紫色|🟪',"What color is it?=>It's red.",'字母 U～Z 的字音','up,van,web,box,yak,zoo'],
+[1,'Get Ready','發音與數字','eleven|十一||;twelve|十二||;thirteen|十三||;fourteen|十四||;fifteen|十五||','','短母音 a：-ad, -at','bad,dad,sad,cat,hat,mat'],
+[1,'U1 Funny Animals','動物','cat|貓|🐱|*;dog|狗|🐶|*;bird|鳥|🐦|*;frog|青蛙|🐸|*;rabbit|兔子|🐰;ox|公牛|🐂',"Is it a cat?=>Yes, it is.||Is it a frog?=>No, it's not. It's a dog.",'短母音 e：-en, -et','hen,pen,ten,jet,net,wet'],
+[1,'U2 Teamwork','能力','dance|跳舞|💃|*;draw|畫畫|🎨|*;sing|唱歌|🎤|*;swim|游泳|🏊|*;fly a kite|放風箏|🪁;ride a bike|騎腳踏車|🚲',"Can you dance?=>Yes, I can.||Can you swim?=>No, I can't.",'短母音 i：-ig, -it','big,pig,wig,hit,sit,kit'],
+[1,'U3 The Monster Parade','家人','father|爸爸|👨|*;mother|媽媽|👩|*;brother|兄弟|👦|*;sister|姊妹|👧|*;grandfather|爺爺|👴;grandmother|奶奶|👵',"Who's he?=>He's my father.||Who's she?=>She's my mother.",'短母音 o：-ot, -ox','hot,pot,dot,box,fox'],
+[1,"U4 Jello's Family",'職業','cook|廚師|🧑‍🍳|*;teacher|老師|🧑‍🏫|*;doctor|醫生|🧑‍⚕️;nurse|護理師|💉;student|學生|🧑‍🎓',"Is he a teacher?=>Yes, he is.||Is she a nurse?=>No, she's not.",'短母音 u：-ug, -un','bug,hug,mug,bun,run,sun'],
+[2,'Get Ready','發音與數字','sixteen|十六||;seventeen|十七||;eighteen|十八||;nineteen|十九||;twenty|二十||*','','短 a 和長 a_e','cap,cape,mad,made,tap,tape'],
+[2,'U1 The Big Wind','天氣','sunny|晴天|☀️|*;rainy|下雨|🌧️|*;cloudy|多雲|☁️;windy|颳風|🌬️;hot|熱|🥵|*;cold|冷|🥶|*',"How's the weather?=>It's sunny.||How's the weather?=>It's rainy.",'短 e 和長 e_e','bed,pet,ten,Pete,these,eve'],
+[2,'U2 Going Back Home','時間','fifteen|十五||;twenty-five|二十五||;thirty|三十||*;forty|四十||;fifty|五十||;o\'clock|點鐘|🕛',"What time is it?=>It's twelve o'clock.||What time is it?=>It's twelve thirty.",'短 i 和長 i_e','kit,kite,pin,pine,bit,bite'],
+[2,'U3 Be Honest','文具','book|書|📕|*;pen|原子筆|🖊️|*;pencil|鉛筆|✏️|*;eraser|橡皮擦||;marker|麥克筆|🖍️;ruler|尺|📏',"Is this your pencil?=>Yes, it is.||Is this your pen?=>No, it's not.",'短 o 和長 o_e','hop,hope,not,note,rod,rode'],
+[2,'U4 Earthquake Drill','位置','in|在裡面||*;on|在上面||*;under|在下面||*;box|箱子|📦|*;desk|書桌||*;chair|椅子|🪑',"Where's the eraser?=>It's under the chair.||Where's the cat?=>It's on the box.",'短 u 和長 u_e','cub,cube,cut,cute,tub,tube'],
+[3,'Get Ready','數字','sixty|六十||;seventy|七十||;eighty|八十||;ninety|九十||;one hundred|一百|💯','','子音組合','frog,flag,stop,swim,crab'],
+[3,'U1 A Dollhouse for Jello','房間','bedroom|臥室|🛏️|*;kitchen|廚房|🍳|*;bathroom|浴室|🛁;living room|客廳|🛋️;dining room|餐廳|🍽️',"Where are you?=>I'm in the bedroom.||Where's Kevin?=>He's in the dining room.",'th 的兩種音','this,that,thin,three,bath'],
+[3,'U2 A Video Call from Boka','動作','eating|在吃東西|🍽️|*;sleeping|在睡覺|😴|*;reading|在閱讀|📖|*;cooking|在煮飯|🍳;writing|在寫字|✍️;running|在跑步|🏃',"What are you doing?=>I'm reading.||What's she doing?=>She's eating.",'ng 和 nk','king,ring,sing,pink,sink,bank'],
+[3,"U3 Let's Have Lunch!",'午餐','milk|牛奶|🥛|*;water|水|💧|*;juice|果汁|🧃|*;hamburger|漢堡|🍔;hot dog|熱狗|🌭;ice cream|冰淇淋|🍦',"What do you want for lunch?=>I want a hot dog.||What do you want for lunch?=>I want some juice.",'wh 和 ph','whale,white,wheel,phone,photo,graph'],
+[3,'U4 At the Zoo','動物園','bears|熊|🐻|*;lions|獅子|🦁|*;tigers|老虎|🐯|*;monkeys|猴子|🐒;zebras|斑馬|🦓',"Do you like bears?=>Yes, I do.||Do you like tigers?=>No, I don't.",'sh 和 ch','ship,shop,fish,chip,chin,lunch'],
+[4,'Get Ready','發音','','','a_e、ai、ay','cake,gate,rain,tail,day,play'],
+[4,'U1 The Best Drink','飲料','tea|茶|🍵|*;coffee|咖啡|☕;cola|可樂|🥤;lemonade|檸檬汁|🍋;bubble tea|珍珠奶茶|🧋;hot chocolate|熱巧克力||;soy milk|豆漿|🥛',"Do you like cola?=>Yes, I do.||Does she like tea?=>No, she doesn't.||What does he like?=>He likes coffee.",'e_e、ea、ee','these,tea,sea,bee,tree,Pete'],
+[4,"U2 Let's Make Fruit Salad",'水果','apples|蘋果|🍎|*;bananas|香蕉|🍌|*;oranges|柳橙|🍊|*;grapes|葡萄|🍇;guavas|芭樂||;papayas|木瓜||;pineapples|鳳梨|🍍',"How many apples do you need?=>I need five apples.||How many oranges does she need?=>She needs two oranges.",'i_e、ie、igh','bike,five,pie,tie,night,light'],
+[4,'U3 A Fun Day','星期','Sunday|星期日||*;Monday|星期一||*;Tuesday|星期二||*;Wednesday|星期三||*;Thursday|星期四||*;Friday|星期五||*;Saturday|星期六||*',"What day is today?=>It's Monday.||Is today Friday?=>Yes, it is.",'o_e、oa、ow','home,rope,boat,coat,snow,bowl'],
+[4,'U4 My Favorite Subject','科目','English|英文||*;math|數學|➗|*;art|美術|🎨|*;music|音樂|🎵|*;Chinese|國語||;PE|體育|⚽;science|自然|🔬;social studies|社會||',"What's your favorite subject?=>My favorite subject is art.||What's her favorite subject?=>Her favorite subject is music.",'u_e、ue、ui','cute,cube,blue,glue,juice,fruit'],
+[5,'U1 A Surprise for Jello','地點','park|公園|🏞️|*;bank|銀行|🏦|*;bakery|麵包店|🥐;bookstore|書店|📚;hospital|醫院|🏥;post office|郵局|🏤;restaurant|餐廳|🍽️;supermarket|超市|🛒',"Where are you going?=>I'm going to the bakery.||Are you going to the bank?=>Yes, I am.",'bl、pl、gl、cl','black,plum,play,glass,glue,clock'],
+[5,'U2 City Adventure','交通','bike|腳踏車|🚲|*;bus|公車|🚌|*;taxi|計程車|🚕|*;train|火車|🚆|*;car|汽車|🚗;plane|飛機|✈️;scooter|機車|🛵;MRT|捷運|🚇',"How can we get to the park?=>By bus.||Can we get to the park by bike?=>Yes, we can.",'br、pr、gr、cr','bread,brown,prize,green,crab,cry'],
+[5,'U3 Clothes Shopping for a Wedding','衣服','dress|洋裝|👗|*;skirt|裙子||*;socks|襪子|🧦|*;T-shirt|T恤|👕;pants|長褲|👖;shorts|短褲|🩳;sweater|毛衣|🧶;sneakers|運動鞋|👟',"How much is the dress?=>It's five hundred dollars.||How much are the pants?=>They're three hundred dollars.",'tr、dr','tree,truck,train,drum,dress,dragon'],
+[5,'U4 School Trip','物品','key|鑰匙|🔑|*;watch|手錶|⌚|*;jacket|夾克|🧥;umbrella|雨傘|☂️;glasses|眼鏡|👓;smartphone|智慧型手機|📱;water bottle|水壺||',"Whose jacket is it?=>It's Kevin's.||Whose glasses are they?=>They're Amy's.",'sp、st、sk','spoon,spider,star,stop,skate,desk'],
+[6,'U1 Whale Watching','國家','Taiwan|台灣|🇹🇼|*;Japan|日本|🇯🇵|*;the USA|美國|🇺🇸;the UK|英國|🇬🇧;Canada|加拿大|🇨🇦;Australia|澳洲|🇦🇺;France|法國|🇫🇷;India|印度|🇮🇳',"Where are you from?=>I'm from Japan.||Is she from the USA?=>Yes, she is.",'er、ir、ur','her,bird,girl,nurse,turtle,purple'],
+[6,'U2 Having a Cold','生病','cold|感冒|🤧|*;fever|發燒|🤒;cough|咳嗽|😷;headache|頭痛|🤕;stomachache|肚子痛||;toothache|牙痛|🦷;runny nose|流鼻水||;sore throat|喉嚨痛||',"What's wrong?=>I have a headache.||Does he have a fever?=>Yes, he does.",'ar、or','car,park,star,fork,corn,horse'],
+[6,'U3 From Farm to Table','食物','rice|米飯|🍚|*;soup|湯|🍲|*;pizza|披薩|🍕;steak|牛排|🥩;noodles|麵|🍜;dumplings|水餃|🥟;sandwiches|三明治|🥪;French fries|薯條|🍟',"What would you like to eat?=>I'd like some pizza, please.||Would you like some soup?=>Yes, please.",'oi、oy','coin,oil,boil,boy,toy,joy'],
+[6,'U4 A Call in the Morning','作息','get up|起床|⏰|*;go to school|上學|🏫|*;go home|回家|🏠|*;go to bed|上床睡覺|🛏️|*;have breakfast|吃早餐|🥞;have lunch|吃午餐|🍱;have dinner|吃晚餐|🍽️;do my homework|寫功課|📝',"What time do you get up?=>I get up at six thirty.||What time does he go to bed?=>He goes to bed at nine.",'ou、ow','house,mouse,cloud,cow,owl,town'],
+[7,'U1 The Farewell','過去時間','yesterday|昨天||*;last night|昨晚|🌙;an hour ago|一小時前||;two hours ago|兩小時前||;two days ago|兩天前||',"Where were you last night?=>I was at the supermarket.||Where was she yesterday?=>She was at the park.",'不發音的 k、w、b','knee,knife,write,wrong,lamb,comb'],
+[7,'U2 Friends Forever','地點','library|圖書館|📚|*;museum|博物館|🏛️;coffee shop|咖啡店|☕;movie theater|電影院|🎬;night market|夜市|🏮;sports center|運動中心|🏟️',"Were you at the library yesterday?=>Yes, I was.||Was he at the museum two days ago?=>No, he wasn't.",'f、ph、gh 都念 /f/','fish,fan,phone,photo,laugh,rough'],
+[7,'U3 A New Friend','休閒活動','watch TV|看電視|📺|*;play basketball|打籃球|🏀|*;listen to music|聽音樂|🎧;go camping|去露營|⛺;go hiking|去健行|🥾;go shopping|去購物|🛍️;go swimming|去游泳|🏊',"What do you like to do in your free time?=>I like to go hiking.||Do you like to go camping?=>Yes, I do.",'硬 c 和軟 c','cat,cup,cake,city,rice,face'],
+[7,"U4 Kevin's Dream Job",'職業','singer|歌手|🎤|*;writer|作家|✍️|*;artist|藝術家|🎨;dentist|牙醫|🦷;engineer|工程師|👷;police officer|警察|👮;basketball player|籃球員|⛹️',"What do you want to be?=>I want to be a police officer.||Do you want to be a writer?=>Yes, I do.",'硬 g 和軟 g','go,goat,game,giraffe,gym,page']];
+
+const U=RAW.map((r,id)=>{const words=r[3]?r[3].split(';').map(s=>{const [en,zh,em,sp]=s.split('|');return {en,zh,em:em||'',sp:sp==='*'}}):[];
+ const sents=r[4]?r[4].split('||').map(s=>{const [q,a]=s.split('=>');return {q,a,u:id}}):[];
+ return {id,r:r[0],t:r[1],zh:r[2],words,sents,rule:r[5],phon:r[6]?r[6].split(','):[],ico:(words.find(w=>w.em)||{}).em||'★'}});
+const ALLW=U.flatMap(u=>u.words.map(w=>({u,w})));
+const ALLS=U.flatMap(u=>u.sents);
+const WMAP={};ALLW.forEach(x=>{if(!WMAP[x.w.en])WMAP[x.w.en]=x});
+
+/* ---------- 工具 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let VOICE=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en[-_]US/i.test(x.lang)&&/Samantha|Google US|Female/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;if(VOICE)u.voice=VOICE;speechSynthesis.speak(u)}catch(e){}}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),2200)}
+
+/* ---------- 進度 ---------- */
+const KEY='english-quest-v1';
+const DEF={stars:0,unlock:null,done:{},boss:{},wrong:{},daily:'',streak:0,mins:{},updated:0};
+const GOAL=30;
+let st;try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=Object.assign({},DEF)}
+if(st.unlock==null)st.unlock=U.findIndex(u=>u.r===2&&u.t.startsWith('U4'));
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let syncT=null;
+const save=()=>{st.updated=Date.now();saveLocal();clearTimeout(syncT);syncT=setTimeout(sync,1200)};
+
+/* ---------- 和星星闖關樂園同步（同一份 Google 試算表） ---------- */
+const API_URL='https://script.google.com/macros/s/AKfycbys6wGLiu8Td1dMMOgLY2wWBNaYUeRqK_KtqGPoT7XDvSmxH5EeoYW4wIH8XJcHw3Kl/exec';
+function api(action,args){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,args})}).then(r=>r.json()).then(j=>{if(j.error)throw new Error(j.error);return j.result})}
+const setSync=t=>{const el=document.getElementById('sync');if(el)el.textContent=t};
+let syncBusy=false,syncAgain=0;
+async function sync(){
+ if(syncBusy){syncAgain=Math.max(syncAgain,1);return}syncBusy=true;let retry=false;
+ try{
+  setSync('⏳ 同步中…');
+  const r=await api('getState',[]);let remote=null;try{remote=r?JSON.parse(r):null}catch(e){}
+  if(!remote||!remote.v){setSync('⚠️ 找不到星星闖關樂園的資料，先存在這台裝置');syncBusy=false;return}
+  const re=remote.eng;let changed=false;
+  if(re&&(re.updated||0)>(st.updated||0)){const lm=st.mins||{};st=Object.assign({},DEF,re);st.mins=Object.assign({},st.mins);for(const k in lm)st.mins[k]=Math.max(lm[k],st.mins[k]||0);saveLocal();if(!$('#mapView').classList.contains('hide'))renderMap()}
+  else if(!re||(st.updated||0)>(re.updated||0)){remote.eng=JSON.parse(JSON.stringify(st));changed=true}
+  const tk=today();
+  if((st.mins[tk]||0)>=GOAL){remote.days=remote.days||{};const d=remote.days[tk]=remote.days[tk]||{};if(!d.eng_ipad){d.eng_ipad=true;changed=true;toast('📱 英文 iPad 練滿 30 分鐘！星星闖關樂園已自動打勾 ✅')}}
+  if(changed){remote.updated=Date.now();const res=await api('saveState',[JSON.stringify(remote),[]]);if(res&&res!=='ok')retry=true}
+  setSync(retry?'⏳ 同步中…':'☁️ 已和星星闖關樂園同步');
+ }catch(e){setSync('⚠️ 沒有網路，先存在這台裝置，連線後會自動同步')}
+ syncBusy=false;
+ if(retry&&syncAgain<3){syncAgain++;setTimeout(sync,1500)}else if(syncAgain===1&&!retry){syncAgain=0;setTimeout(sync,800)}else syncAgain=0}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+window.addEventListener('online',()=>sync());
+
+/* ---------- 練習時間（滿 30 分鐘自動幫「英文 iPad」打勾） ---------- */
+let lastAct=Date.now();
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>90000)return;
+ const tk=today(),b=st.mins[tk]||0,a=Math.round((b+.25)*100)/100;st.mins[tk]=a;
+ const ks=Object.keys(st.mins).sort();while(ks.length>14)delete st.mins[ks.shift()];
+ if(b<GOAL&&a>=GOAL)save();else saveLocal();
+ if(!$('#mapView').classList.contains('hide'))renderDaily()},15000);
+
+const spellable=u=>u.words.filter(w=>w.sp&&/^[A-Za-z]+$/.test(w.en));
+function stations(u){const s=[];if(u.words.length)s.push(['w','單字站','🔤']);if(u.sents.length)s.push(['s','句型站','🗣️']);if(u.phon.length)s.push(['p','發音站','🔊']);if(spellable(u).length)s.push(['x','拼字站','✏️']);return s}
+const ustars=u=>st.done[u.id]||{};
+const complete=u=>stations(u).every(([k])=>(ustars(u)[k]||0)>0);
+const isOpen=i=>i<=st.unlock||(i>0&&complete(U[i-1]));
+
+/* ---------- 地圖 ---------- */
+function renderDaily(){const did=st.daily===today();const m=Math.floor(st.mins[today()]||0);
+ $('#daily').innerHTML=`<div class="ico">${did?'🐶':'📅'}</div><div><b>${did?'今日複習完成！':'今日複習：10 題'}</b><small>${did?`連續 ${st.streak} 天・`:'完成拿 5 顆星・'}今天練習 ${Math.min(m,GOAL)} / ${GOAL} 分鐘${m>=GOAL?' ✅':''}</small><div class="bar"><i style="width:${Math.min(100,m/GOAL*100)}%"></i></div></div><button class="main" id="dailyBtn">${did?'再練一次':'開始'}</button>`}
+function renderMap(){
+ $('#starChip').textContent='⭐ '+st.stars;
+ renderDaily();
+ let h='',now=-1;
+ REG.forEach((g,r)=>{const us=U.filter(u=>u.r===r);const dn=us.filter(complete).length;
+  h+=`<section class="reg" id="reg${r}" style="--rc:${g.c}"><div class="rh"><div><b>區域 ${r}・${esc(g.n)}</b><small>${esc(g.b)}｜${esc(g.g)}</small></div><span>${dn}/${us.length}</span></div><div class="path">`;
+  us.forEach(u=>{const o=isOpen(u.id),c=complete(u);let cls=c?'done':o?'open':'lock';if(o&&!c&&now<0){now=u.id;cls+=' now'}
+   const s=Object.values(ustars(u)).reduce((a,b)=>a+b,0);
+   h+=`<div class="node ${cls}"><button class="dot" data-u="${u.id}" aria-label="${esc(u.t)}">${c?'✓':o?u.ico:'🔒'}</button><span>${esc(u.t)}<br>${esc(u.zh)}</span>${s?`<em>⭐ ${s}</em>`:''}</div>`});
+  const bo=us.every(complete),bs=st.boss[r]||0;
+  h+=`<div class="node boss ${bs?'done':bo?'open':'lock'}"><button class="dot" data-b="${r}" aria-label="魔王關">${bs?'👑':bo?'⚔️':'🔒'}</button><span>魔王：${esc(g.boss)}</span>${bs?`<em>${'⭐'.repeat(bs)}</em>`:''}</div></div></section>`});
+ $('#regions').innerHTML=h;
+}
+function show(v){for(const id of['mapView','quizView','doneView'])$('#'+id).classList.toggle('hide',id!==v);if(v==='mapView'){renderMap()}scrollTo(0,0)}
+
+$('#regions').addEventListener('click',e=>{const d=e.target.closest('.dot');if(!d)return;
+ if(d.dataset.u!=null){const i=+d.dataset.u;if(!isOpen(i)){toast('先完成前一關，就能解鎖這一關喔');return}openUnit(i)}
+ else{const r=+d.dataset.b;if(!U.filter(u=>u.r===r).every(complete)){toast('這一區的關卡全部過關，魔王才會出現！');return}startBoss(r)}});
+$('#daily').addEventListener('click',e=>{if(e.target.id==='dailyBtn')startDaily()});
+
+/* ---------- 關卡頁 ---------- */
+function openUnit(i){const u=U[i],ss=stations(u),us=ustars(u);
+ $('#sheet').innerHTML=`<button class="x" data-close aria-label="關閉">✕</button><p class="kind">區域 ${u.r}・${esc(REG[u.r].n)}</p><h2 class="en">${esc(u.t)}</h2><p class="zh">${esc(u.zh)}・點一下可以聽發音</p>
+ ${u.words.length?`<div class="cards">${u.words.map(w=>`<button class="wc" data-say="${esc(w.en)}"><i>${w.em||'🔤'}</i><b>${esc(w.en)}</b><small>${esc(w.zh)}${w.sp?' ✏️':''}</small></button>`).join('')}</div>`:''}
+ ${u.sents.length?`<div class="sents">${u.sents.map(s=>`<button class="sc" data-say="${esc(s.q+' '+s.a)}">🔊 ${esc(s.q)}<br><b>${esc(s.a)}</b></button>`).join('')}</div>`:''}
+ ${u.phon.length?`<p class="rule"><b>發音重點：${esc(u.rule)}</b><br>${u.phon.map(p=>`<button data-say="${esc(p)}">${esc(p)}</button>`).join('')}</p>`:''}
+ <div class="sts">${ss.map(([k,n,ic],j)=>{const v=us[k]||0;const ok=j===0||(us[ss[j-1][0]]||0)>0;return `<button class="stn ${v?'ok':''}" data-st="${k}" ${ok?'':'disabled'}><span>${ic}</span><b>${n}</b><em>${v?'⭐'.repeat(v)+'☆'.repeat(3-v):ok?'開始':'🔒 先過前一站'}</em></button>`}).join('')}</div>`;
+ $('#sheet').dataset.u=i;$('#overlay').classList.remove('hide')}
+const closeSheet=()=>$('#overlay').classList.add('hide');
+$('#overlay').addEventListener('click',e=>{
+ if(e.target.id==='overlay'||e.target.closest('[data-close]')){closeSheet();return}
+ const sy=e.target.closest('[data-say]');if(sy){speak(sy.dataset.say);return}
+ const sb=e.target.closest('[data-st]');if(sb){closeSheet();startStation(U[+$('#sheet').dataset.u],sb.dataset.st);return}
+ parentClick(e)});
+
+/* ---------- 出題 ---------- */
+function distract(correct,pool,n){const out=[];for(const x of shuffle(pool)){if(out.length>=n)break;if(x!==correct&&!out.includes(x))out.push(x)}
+ for(const x of shuffle(ALLW.map(y=>y.w.en))){if(out.length>=n)break;if(x!==correct&&!out.includes(x))out.push(x)}return out}
+function qWord(u,w){const opts=shuffle([w.en,...distract(w.en,u.words.map(x=>x.en),2)]);
+ const mode=w.em?(Math.random()<.5?'pic':'listen'):(Math.random()<.5?'zh':'listen');
+ return {t:'pick',kind:{pic:'👀 看圖選字',listen:'🎧 聽音選字',zh:'📖 看中文選英文'}[mode],ask:{pic:'這是什麼？',listen:'聽聽看，是哪一個？',zh:`「${w.zh}」的英文是？`}[mode],pic:mode==='pic'?w.em:'',say:mode==='listen'?w.en:'',after:w.en,opts,a:w.en,key:w.en}}
+function qSentPick(s){const f=x=>x.split(' ')[0].replace(/,$/,'');const yn=/^(Yes|No)/.test(s.a);
+ const pool=[...new Set(ALLS.filter(x=>x.a!==s.a&&f(x.a)!==f(s.a)&&!(yn&&/^(Yes|No)/.test(x.a))).map(x=>x.a))];
+ return {t:'pick',kind:'🗣️ 聽問句，選回答',ask:s.q,enq:true,say:s.q,after:s.q+' '+s.a,opts:shuffle([s.a,...shuffle(pool).slice(0,2)]),a:s.a,long:true}}
+function mix(parts){if(parts.length<2)return parts.map((p,i)=>i);let o;do{o=shuffle(parts.map((p,i)=>i))}while(o.every((v,i)=>v===i));return o}
+function qOrder(text,kind,ask){const parts=text.split(' ');return {t:'order',kind,ask,say:text,after:text,tiles:mix(parts).map(i=>parts[i]),sep:' ',a:text,need:parts.length,words:true}}
+function qPhon(u,w){return {t:'pick',kind:'🔊 發音：'+u.rule,ask:'聽聽看，是哪一個字？',say:w,after:w,opts:shuffle([w,...shuffle(u.phon.filter(x=>x!==w)).slice(0,2)]),a:w}}
+function qSpell(w){const L=w.en.toLowerCase().split('');const extra=shuffle('abcdefghiklmnoprstuwy'.split('').filter(c=>!L.includes(c))).slice(0,2);
+ return {t:'order',kind:'✏️ 聽音拼字',ask:`拼出「${w.zh}」`,pic:w.em,say:w.en,after:w.en,tiles:shuffle([...L,...extra]),sep:'',a:w.en.toLowerCase(),show:w.en,need:L.length,key:w.en}}
+function build(u,k){let q=[];
+ if(k==='w'){const ws=shuffle(u.words);for(let i=0;i<5;i++)q.push(qWord(u,ws[i%ws.length]))}
+ if(k==='s'){shuffle(u.sents).forEach(s=>{q.push(qSentPick(s));q.push(qOrder(s.a,'🧩 排出回答',s.q))});q.push(qOrder(pick(u.sents).q,'🧩 聽問句，排出來','把問句排好'));q=q.slice(0,5)}
+ if(k==='p'){const ps=shuffle(u.phon);for(let i=0;i<5;i++)q.push(qPhon(u,ps[i%ps.length]))}
+ if(k==='x')q=shuffle(spellable(u)).slice(0,5).map(qSpell);
+ return q}
+
+/* ---------- 開始 ---------- */
+let cur=null;
+function startStation(u,k){cur={mode:'st',u,k,qs:build(u,k),i:0,right:0,hearts:null};show('quizView');render()}
+function startBoss(r){const us=U.filter(u=>u.r===r);let q=[];
+ us.forEach(u=>{if(u.words.length)q.push(qWord(u,pick(u.words)));if(u.sents.length)q.push(qSentPick(pick(u.sents)));const sp=spellable(u);if(sp.length)q.push(qSpell(pick(sp)));else if(u.phon.length)q.push(qPhon(u,pick(u.phon)))});
+ cur={mode:'boss',r,qs:shuffle(q).slice(0,15),i:0,right:0,hearts:3};show('quizView');render()}
+function startDaily(){const open=U.filter(u=>isOpen(u.id));
+ const learned=open.filter(u=>Object.keys(ustars(u)).length).flatMap(u=>u.words.map(w=>({u,w})));
+ const weak=Object.keys(st.wrong).sort((a,b)=>st.wrong[b]-st.wrong[a]).map(k=>WMAP[k]).filter(Boolean).slice(0,6);
+ const pool=[],seen=new Set();
+ for(const x of [...weak,...shuffle(learned.length?learned:open.flatMap(u=>u.words.map(w=>({u,w}))))]){if(seen.has(x.w.en))continue;seen.add(x.w.en);pool.push(x);if(pool.length>=10)break}
+ if(!pool.length){toast('先去闖一關，再來複習吧！');return}
+ cur={mode:'daily',qs:pool.map(x=>x.w.sp&&/^[A-Za-z]+$/.test(x.w.en)&&Math.random()<.4?qSpell(x.w):qWord(x.u,x.w)),i:0,right:0,hearts:null};show('quizView');render()}
+
+/* ---------- 答題 ---------- */
+let ans,checked;
+function render(){const q=cur.qs[cur.i];ans=q.t==='order'?[]:null;checked=false;
+ $('#prog').style.width=(cur.i/cur.qs.length*100)+'%';
+ $('#hearts').textContent=cur.hearts!=null?'❤️ '+cur.hearts:`${cur.i+1} / ${cur.qs.length}`;
+ $('#foot').className='foot';$('#msg').innerHTML='';$('#check').textContent='檢查';$('#check').disabled=true;
+ let mid='';
+ if(q.pic)mid=`<div class="pic">${q.pic}</div>`+(q.say?`<button class="say sm" data-say="${esc(q.say)}" aria-label="播放">🔊</button>`:'');
+ else if(q.say)mid=`<button class="say" data-say="${esc(q.say)}" aria-label="播放">🔊</button>`;
+ let body='';
+ if(q.t==='pick')body=`<div class="opts ${q.long?'long':''}">${q.opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else body=`<div class="slots ${q.words?'w':''}" id="slots">${'<div class="slot"></div>'.repeat(q.need)}</div><div class="tiles ${q.words?'w':''}">${q.tiles.map((t,i)=>`<button class="tile" data-t="${i}">${esc(t)}</button>`).join('')}</div><p class="hint">點上面的格子可以退回一格</p>`;
+ $('#qcard').innerHTML=`<p class="kind">${esc(q.kind)}</p><div class="ask ${q.enq?'enq':''}">${esc(q.ask)}</div>${mid?`<div class="big">${mid}</div>`:''}${body}`;
+ if(q.say)speak(q.say)}
+function fill(){const q=cur.qs[cur.i];[...document.querySelectorAll('#slots .slot')].forEach((el,i)=>el.textContent=ans[i]!=null?q.tiles[ans[i]]:'');$('#check').disabled=ans.length<q.need}
+$('#qcard').addEventListener('click',e=>{
+ const sy=e.target.closest('[data-say]');if(sy){speak(sy.dataset.say);return}
+ if(checked)return;const q=cur.qs[cur.i];
+ const o=e.target.closest('.opt');if(o){document.querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));o.classList.add('sel');ans=o.dataset.v;$('#check').disabled=false;if(!q.say)speak(ans);return}
+ const t=e.target.closest('.tile');if(t&&ans.length<q.need){ans.push(+t.dataset.t);t.classList.add('used');if(!q.words)speak(q.tiles[+t.dataset.t]);fill();return}
+ const sl=e.target.closest('.slot');if(sl&&ans.length){const i=ans.pop();document.querySelector(`.tile[data-t="${i}"]`).classList.remove('used');fill()}});
+$('#check').addEventListener('click',()=>{
+ if(checked){cur.i++;if(cur.i>=cur.qs.length||cur.hearts===0)finish();else render();return}
+ const q=cur.qs[cur.i];const got=q.t==='order'?ans.map(i=>q.tiles[i]).join(q.sep):ans;const ok=got===q.a;checked=true;
+ document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===q.a)b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong')});
+ const shown=q.show||q.a;
+ if(ok){cur.right++;if(q.key&&st.wrong[q.key]&&cur.mode==='daily'){st.wrong[q.key]--;if(st.wrong[q.key]<=0)delete st.wrong[q.key]}
+  $('#foot').className='foot good';$('#msg').innerHTML=esc(pick(['太棒了！','答對了！','好厲害！','完全正確！']))+`<small>${esc(shown)}</small>`}
+ else{if(q.key)st.wrong[q.key]=(st.wrong[q.key]||0)+1;if(cur.hearts!=null){cur.hearts--;$('#hearts').textContent='❤️ '+cur.hearts}
+  $('#foot').className='foot bad';$('#msg').innerHTML=`再接再厲！<small>正確答案：${esc(shown)}${q.key?'（已放進複習池）':''}</small>`}
+ save();speak(q.after);$('#check').textContent=cur.hearts===0?'看結果':cur.i+1>=cur.qs.length?'完成':'繼續';$('#prog').style.width=((cur.i+1)/cur.qs.length*100)+'%'});
+$('#quit').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}show('mapView')});
+
+/* ---------- 結算 ---------- */
+function finish(){const n=cur.qs.length,r=cur.right;let html;
+ if(cur.mode==='st'){const s=r===n?3:(n>=3&&r>=n-1)?2:r>=Math.ceil(n*.6)?1:0;const old=ustars(cur.u)[cur.k]||0;
+  let earn=0;if(s){earn=Math.max(0,s-old)+(old?1:0);st.done[cur.u.id]=Object.assign({},st.done[cur.u.id],{[cur.k]:Math.max(s,old)});st.stars+=earn;save()}
+  const name=stations(cur.u).find(x=>x[0]===cur.k)[1];const all=complete(cur.u);
+  html=s?`<div class="trophy">${all?'🏆':'🎉'}</div><div class="ask">${esc(name)}過關！</div><div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>
+   <div class="stats"><div class="stat"><b>${r}/${n}</b>答對</div><div class="stat"><b>${n-r}</b>放進複習池</div><div class="stat"><b>+${earn}</b>星星</div></div>
+   <div class="note">${all?`「${esc(cur.u.t)}」整關完成！下一關解鎖了 🎊`:'繼續挑戰下一站吧！'}${earn?`<br>⭐ +${earn} 已存進星星闖關樂園`:''}</div><button class="main" data-act="unit">回到關卡</button><button class="ghost" data-act="map">回地圖</button>`
+  :`<div class="trophy">🌱</div><div class="ask">差一點點！</div><p>答對 ${r} 題，要答對 ${Math.ceil(n*.6)} 題才能過關。先聽聽單字再挑戰！</p><button class="main" data-act="again">再挑戰一次</button><button class="ghost" data-act="unit">回關卡複習</button>`}
+ else if(cur.mode==='boss'){const pass=cur.hearts>0;const s=pass?cur.hearts:0;const old=st.boss[cur.r]||0;let earn=0;
+  if(pass){earn=s>old?(s-old)*5:2;st.boss[cur.r]=Math.max(s,old);st.stars+=earn;save()}
+  html=pass?`<div class="trophy">👑</div><div class="ask">打敗${esc(REG[cur.r].boss)}！</div><div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div><div class="stats"><div class="stat"><b>${r}/${n}</b>答對</div><div class="stat"><b>${cur.hearts}</b>剩下愛心</div><div class="stat"><b>+${earn}</b>星星</div></div><button class="main" data-act="map">回地圖</button>`
+  :`<div class="trophy">💥</div><div class="ask">魔王太強了！</div><p>錯的字已放進複習池，練一練再回來挑戰。</p><button class="main" data-act="boss">再挑戰一次</button><button class="ghost" data-act="map">回地圖</button>`}
+ else{const first=st.daily!==today();let earn=0;
+  if(first){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');st.streak=st.daily===ys?st.streak+1:1;st.daily=today();earn=5;st.stars+=earn;save()}
+  html=`<div class="trophy">🐶</div><div class="ask">今日複習完成！</div><div class="stats"><div class="stat"><b>${r}/${n}</b>答對</div><div class="stat"><b>${st.streak}</b>連續天數</div><div class="stat"><b>+${earn}</b>星星</div></div><button class="main" data-act="map">回地圖</button>`}
+ $('#result').innerHTML=html;show('doneView')}
+$('#result').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+ if(act==='map')show('mapView');
+ if(act==='unit'){const u=cur.u;show('mapView');openUnit(u.id)}
+ if(act==='again')startStation(cur.u,cur.k);
+ if(act==='boss')startBoss(cur.r)});
+
+/* ---------- 家長設定 ---------- */
+let pAuth=false,resetArm=false;
+$('#parentBtn').addEventListener('click',()=>{pAuth=false;resetArm=false;renderParent();$('#overlay').classList.remove('hide')});
+function renderParent(){$('#sheet').dataset.u='';
+ if(!pAuth){$('#sheet').innerHTML=`<button class="x" data-close aria-label="關閉">✕</button><p class="kind">家長專區</p><h2>請輸入家長密碼</h2><p class="zh">和星星闖關樂園的家長密碼一樣</p><div class="prow"><input id="pw" type="password" inputmode="numeric" autocomplete="off" aria-label="家長密碼"></div><button class="main" data-p="login">進入</button>`;return}
+ const weak=Object.entries(st.wrong).sort((a,b)=>b[1]-a[1]).slice(0,20);
+ $('#sheet').innerHTML=`<button class="x" data-close aria-label="關閉">✕</button><p class="kind">家長專區</p><h2>進度與設定</h2>
+ <div class="prow"><label for="unl">學校目前上到（之前的關卡全部開放）</label><select id="unl">${U.map(u=>`<option value="${u.id}" ${u.id===st.unlock?'selected':''}>區域 ${u.r} ${esc(REG[u.r].n)}｜${esc(u.t)}（${esc(u.zh)}）</option>`).join('')}</select></div>
+ <div class="prow"><label>常錯的字（答錯次數）</label><div class="weak">${weak.length?weak.map(([w,c])=>`<span>${esc(w)} ×${c}</span>`).join(''):'<span>目前沒有</span>'}</div></div>
+ <div class="prow"><label for="stv">星星數（可手動調整）</label><input id="stv" type="number" inputmode="numeric" value="${st.stars}"></div>
+ <button class="main" data-p="save">儲存</button> <button class="danger" data-p="reset">${resetArm?'再按一次確定清除全部進度':'清除全部進度'}</button>`}
+function parentClick(e){const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p;
+ if(a==='login'){const pin=$('#pw').value.trim();if(!pin)return;b.disabled=true;api('verifyPin',[pin]).then(ok=>{if(ok){pAuth=true;renderParent()}else{toast('密碼不對喔');b.disabled=false}}).catch(()=>{toast('需要連上網路才能驗證家長密碼');b.disabled=false})}
+ if(a==='save'){st.unlock=+$('#unl').value;const sv=parseInt($('#stv').value,10);if(!isNaN(sv)&&sv>=0)st.stars=sv;save();closeSheet();renderMap();toast('已儲存')}
+ if(a==='reset'){if(!resetArm){resetArm=true;renderParent();return}st=Object.assign({},DEF,{mins:st.mins});st.unlock=U.findIndex(u=>u.r===2&&u.t.startsWith('U4'));save();closeSheet();renderMap();toast('進度已清除')}}
+$('#sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')parentClick({target:document.querySelector('[data-p=login]')})});
+
+renderMap();
+sync();
+const nowEl=document.querySelector('.now');if(nowEl)setTimeout(()=>nowEl.scrollIntoView({block:'center'}),100);
+}
+</script>
+</body>
+</html>
